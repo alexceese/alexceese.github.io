@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Escribir · Dilo, Alex.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1d1d1d;--mute:#8a8a8a;--rule:#e6e6e6;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,64px) 20px 96px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:clamp(32px,5vw,56px)}
+h1{font-weight:500;font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;margin:0}
+h2{font-weight:500;font-size:20px;letter-spacing:-.01em;margin:0 0 20px}
+.links{display:flex;gap:20px;font-size:13px;font-weight:300;letter-spacing:.03em}
+.links a,.links button{color:var(--mute);text-decoration:none;background:none;border:0;font:inherit;padding:10px 0;cursor:pointer;transition:color .3s}
+.links a:hover,.links button:hover{color:var(--ink)}
+.note{color:var(--mute);font-size:14px;margin:0 0 24px}
+label{display:block;font-size:13px;font-weight:300;letter-spacing:.03em;color:var(--mute);margin:22px 0 8px}
+input,textarea{width:100%;font:16px/1.6 Inter,sans-serif;color:var(--ink);background:none;border:1px solid var(--rule);border-radius:0;padding:12px 14px;outline:none;transition:border-color .3s}
+input:focus,textarea:focus{border-color:var(--mute)}
+textarea{min-height:320px;resize:vertical;font-size:17px;line-height:1.7}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:16px}
+.code{width:130px;text-align:center;letter-spacing:.35em;text-transform:uppercase;font-size:20px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px;align-items:center}
+.btn{font:400 15px Inter,sans-serif;padding:12px 22px;min-height:46px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;transition:opacity .3s}
+.btn:hover{opacity:.85}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--rule)}
+.btn.ghost:hover{border-color:var(--mute);opacity:1}
+.msg{font-size:14px;color:var(--mute);min-height:1.4em;margin:14px 0 0}
+.msg.err{color:#b3261e}
+.list{border-top:1px solid var(--rule);margin-bottom:56px}
+.item{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule)}
+.item time{color:var(--mute);font-size:14px;white-space:nowrap}
+.item .t{font-weight:500}
+.item .lk{color:var(--mute);font-weight:300;font-size:13px;margin-left:8px}
+.acts{display:flex;gap:14px;font-size:13px}
+.acts button{background:none;border:0;font:inherit;color:var(--mute);cursor:pointer;padding:10px 0;transition:color .3s}
+.acts button:hover{color:var(--ink)}
+.acts .danger{color:#b3261e}
+.empty{color:var(--mute);padding:20px 0}
+ol.steps{padding-left:20px;margin:0 0 8px}
+ol.steps li{margin:0 0 10px}
+code.k{font-size:14px;background:#f4f4f4;padding:1px 6px}
+.locked{border:1px dashed var(--rule);padding:16px;color:var(--mute);font-size:15px}
+.locked .unl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+[hidden]{display:none!important}
+@media(max-width:600px){.row2{grid-template-columns:1fr}.item{grid-template-columns:1fr auto}.item time{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Escribir</h1>
+    <div class="links">
+      <a href="/" target="_blank" rel="noopener">Ver la web</a>
+      <button type="button" id="logout" hidden>Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- 1. Conectar con la llave -->
+  <section id="setup" hidden>
+    <h2>Conectar el panel</h2>
+    <p class="note">Solo hay que hacerlo una vez en cada dispositivo. La llave se guarda únicamente en este navegador.</p>
+    <ol class="steps">
+      <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página de GitHub</a>.</li>
+      <li>En <b>Token name</b> escribe <code class="k">Dilo panel</code> y en <b>Expiration</b> elige la duración más larga que te deje.</li>
+      <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca <code class="k">alexceese.github.io</code>.</li>
+      <li>En <b>Permissions</b>, busca <b>Contents</b> y ponlo en <b>Read and write</b>.</li>
+      <li>Pulsa <b>Generate token</b>, copia la llave que empieza por <code class="k">github_pat_</code> y pégala aquí abajo.</li>
+    </ol>
+    <label for="tok">Llave de acceso</label>
+    <input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <div class="btns"><button class="btn" id="connect" type="button">Conectar</button></div>
+    <p class="msg" id="setupMsg"></p>
+  </section>
+
+  <!-- 2. Panel -->
+  <section id="panel" hidden>
+    <div class="btns" style="margin:0 0 28px"><button class="btn" id="new" type="button">Nueva entrada</button></div>
+    <h2>Tus entradas</h2>
+    <div class="list" id="list"><p class="empty">Cargando…</p></div>
+  </section>
+
+  <!-- 3. Editor -->
+  <section id="editor" hidden>
+    <h2 id="edTitle">Nueva entrada</h2>
+    <div class="row2">
+      <div><label for="fT">Título</label><input id="fT" autocomplete="off"></div>
+      <div><label for="fD">Fecha</label><input id="fD" type="date"></div>
+    </div>
+    <label for="fX">Frase corta (sale en la lista)</label>
+    <input id="fX" autocomplete="off">
+    <label for="fW">Palabras sueltas</label>
+    <input id="fW" autocomplete="off" placeholder="arquitectura 3, ia, tiempo 1">
+    <p class="hint">Separadas por comas. Un número del 1 al 3 detrás indica cuánto pesa (si no pones nada, vale 2).</p>
+
+    <label for="fB">Texto</label>
+    <div class="locked" id="lockedBox" hidden>
+      Esta entrada está cifrada. Para cambiar el texto, escribe su código:
+      <div class="unl"><input id="fOld" class="code" maxlength="4" autocomplete="off"><button class="btn ghost" id="unlock" type="button">Ver texto</button></div>
+      <p class="hint">Si solo cambias el título, la fecha o las palabras, no hace falta.</p>
+    </div>
+    <textarea id="fB" placeholder="Escribe aquí. Deja una línea en blanco entre párrafos."></textarea>
+
+    <label for="fC">Código para bloquearla (opcional)</label>
+    <input id="fC" class="code" maxlength="4" autocomplete="off" spellcheck="false">
+    <p class="hint" id="codeHint">4 números o letras. Déjalo vacío para que la entrada sea pública.</p>
+
+    <div class="btns">
+      <button class="btn" id="save" type="button">Publicar</button>
+      <button class="btn ghost" id="cancel" type="button">Cancelar</button>
+    </div>
+    <p class="msg" id="edMsg"></p>
+  </section>
+</div>
+
+<script>
+{
+const REPO="alexceese/alexceese.github.io",FILE="entradas.js",API=`https://api.github.com/repos/${REPO}/contents/${FILE}`,N=600000;
+const $=id=>document.getElementById(id);
+const store={get(){try{return localStorage.getItem("dilo-llave")}catch(e){return null}},set(v){try{localStorage.setItem("dilo-llave",v)}catch(e){}},del(){try{localStorage.removeItem("dilo-llave")}catch(e){}}};
+let token=store.get(),posts=[],sha=null,editing=null,plain=null;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})};
+const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`};
+const b64e=s=>{const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(b)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const bu=u=>btoa(String.fromCharCode(...u));
+const slug=t=>t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"entrada";
+
+async function keyFor(code,salt,iter,use){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(code.toUpperCase()),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,[use]);
+}
+async function encrypt(paras,code){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await keyFor(code,salt,N,"encrypt");
+  const d=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(paras))));
+  return{s:bu(salt),i:bu(iv),d:bu(d),n:N};
+}
+async function decrypt(L,code){
+  const key=await keyFor(code,ub(L.s),L.n||200000,"decrypt");
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(L.i)},key,ub(L.d))));
+}
+
+async function gh(method,body){
+  const r=await fetch(API+(method==="GET"?`?t=${Date.now()}`:""),{method,headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  if(r.status===401||r.status===403)throw new Error("llave");
+  if(r.status===409)throw new Error("conflicto");
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+async function load(){
+  const j=await gh("GET");
+  sha=j.sha;
+  const w={};new Function("window",b64d(j.content))(w);
+  posts=(w.ENTRADAS||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
+}
+function serialize(){
+  const head=`/*
+  ENTRADAS DE "DILO, ALEX."
+  Este archivo lo actualiza el panel (alexceese.github.io/escribir).
+  Si lo editas a mano, cuidado con las comas y las comillas.
+*/
+
+window.ENTRADAS = [
+`;
+  const order=["id","d","t","x","tags","b","lock"];
+  const body=posts.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(p=>{
+    const o={};order.forEach(k=>{if(p[k]!==undefined)o[k]=p[k]});
+    return "  "+JSON.stringify(o,null,2).replace(/\n/g,"\n  ");
+  }).join(",\n\n");
+  return head+"\n"+body+"\n\n];\n";
+}
+async function commit(message){
+  const j=await gh("PUT",{message,content:b64e(serialize()),sha});
+  sha=j.content.sha;
+}
+
+function show(which){["setup","panel","editor"].forEach(s=>$(s).hidden=s!==which);$("logout").hidden=which==="setup";scrollTo(0,0)}
+function renderList(){
+  $("list").innerHTML=posts.length?posts.map(p=>`<div class="item" data-id="${esc(p.id)}"><time>${esc(fmt(p.d))}</time><div><span class="t">${esc(p.t)}</span>${p.lock?'<span class="lk">con código</span>':""}</div><div class="acts"><button type="button" data-a="edit">Editar</button><button type="button" data-a="del">Borrar</button></div></div>`).join(""):'<p class="empty">Todavía no hay entradas.</p>';
+}
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const item=b.closest(".item"),id=item.dataset.id,p=posts.find(x=>x.id===id);
+  if(b.dataset.a==="edit")openEditor(p);
+  if(b.dataset.a==="del"){
+    const acts=b.parentElement;
+    acts.innerHTML=`<span style="color:var(--mute)">¿Borrar?</span><button type="button" data-a="yes" class="danger">Sí</button><button type="button" data-a="no">No</button>`;
+  }
+  if(b.dataset.a==="no")renderList();
+  if(b.dataset.a==="yes"){
+    b.parentElement.innerHTML='<span style="color:var(--mute)">Borrando…</span>';
+    try{await load();posts=posts.filter(x=>x.id!==id);await commit(`Borrar: ${p.t}`);renderList()}
+    catch(err){handle(err);renderList()}
+  }
+});
+
+function wordsToText(tags){return Object.entries(tags||{}).map(([k,v])=>v===2?k:`${k} ${v}`).join(", ")}
+function textToWords(s){
+  const o={};s.split(",").map(x=>x.trim()).filter(Boolean).forEach(x=>{
+    const m=x.match(/^(.*?)\s+([123])$/);const w=(m?m[1]:x).trim().toLowerCase();if(w)o[w]=m?+m[2]:2;
+  });return o;
+}
+function openEditor(p){
+  editing=p||null;plain=null;
+  $("edTitle").textContent=p?"Editar entrada":"Nueva entrada";
+  $("fT").value=p?p.t:"";$("fD").value=p?p.d:today();$("fX").value=p?p.x||"":"";$("fW").value=p?wordsToText(p.tags):"";
+  $("fC").value="";$("fOld").value="";$("edMsg").textContent="";$("edMsg").className="msg";
+  const locked=!!(p&&p.lock);
+  $("lockedBox").hidden=!locked;$("fB").hidden=locked;
+  $("fB").value=p&&p.b?p.b.join("\n\n"):"";
+  $("codeHint").textContent=locked?"Déjalo vacío para mantener el código actual. Escribe uno nuevo para cambiarlo.":"4 números o letras. Déjalo vacío para que la entrada sea pública.";
+  $("save").textContent=p?"Guardar cambios":"Publicar";
+  show("editor");$("fT").focus();
+}
+$("unlock").addEventListener("click",async()=>{
+  const m=$("edMsg");m.className="msg";m.textContent="Comprobando…";
+  try{plain=await decrypt(editing.lock,$("fOld").value.trim());$("fB").value=plain.join("\n\n");$("fB").hidden=false;$("lockedBox").hidden=true;m.textContent="";}
+  catch(e){m.className="msg err";m.textContent="Código incorrecto."}
+});
+$("new").addEventListener("click",()=>openEditor(null));
+$("cancel").addEventListener("click",()=>{show("panel")});
+
+$("save").addEventListener("click",async()=>{
+  const m=$("edMsg");m.className="msg";
+  const t=$("fT").value.trim(),d=$("fD").value,x=$("fX").value.trim(),tags=textToWords($("fW").value);
+  const code=$("fC").value.replace(/[^0-9a-z]/gi,"").toUpperCase();
+  const paras=$("fB").value.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+  const textOpen=!$("fB").hidden;
+  if(!t){m.className="msg err";m.textContent="Falta el título.";return}
+  if(!d){m.className="msg err";m.textContent="Falta la fecha.";return}
+  if(textOpen&&!paras.length){m.className="msg err";m.textContent="Falta el texto.";return}
+  if($("fC").value&&code.length!==4){m.className="msg err";m.textContent="El código tiene que tener exactamente 4 números o letras.";return}
+  if(!textOpen&&code){m.className="msg err";m.textContent="Para cambiar el código, primero abre el texto con el código actual.";return}
+  $("save").disabled=true;m.textContent=code?"Cifrando y publicando…":"Publicando…";
+  try{
+    await load();
+    const entry={id:editing?editing.id:"",d,t,x,tags};
+    if(!editing){let base=slug(t),id=base,i=2;while(posts.some(p=>p.id===id))id=`${base}-${i++}`;entry.id=id}
+    const wasLocked=!!(editing&&editing.lock);
+    if(code)entry.lock=await encrypt(paras,code);
+    else if(wasLocked&&!textOpen)entry.lock=editing.lock;
+    else if(wasLocked&&textOpen)entry.lock=await encrypt(paras,$("fOld").value.trim());
+    else entry.b=paras;
+    posts=posts.filter(p=>p.id!==entry.id).concat(entry);
+    await commit(`${editing?"Editar":"Publicar"}: ${t}`);
+    renderList();show("panel");
+    $("list").insertAdjacentHTML("beforebegin",`<p class="msg" id="okMsg">${editing?"Cambios guardados":"Publicada"}. En un minuto se verá en la web${code?` (código: ${esc(code)})`:""}.</p>`);
+    setTimeout(()=>{const o=$("okMsg");if(o)o.remove()},12000);
+  }catch(err){handle(err,m)}
+  finally{$("save").disabled=false}
+});
+
+function handle(err,box){
+  const m=box||$("setupMsg");m.className="msg err";
+  if(err.message==="llave"){m.textContent="La llave no funciona o ha caducado. Vuelve a conectarla.";store.del();token=null;setTimeout(()=>show("setup"),1800)}
+  else if(err.message==="conflicto")m.textContent="El archivo cambió mientras guardabas. Vuelve a intentarlo.";
+  else m.textContent="No se ha podido conectar con GitHub ("+err.message+"). Revisa tu conexión e inténtalo de nuevo.";
+}
+
+$("connect").addEventListener("click",async()=>{
+  const v=$("tok").value.trim(),m=$("setupMsg");m.className="msg";
+  if(!v){m.className="msg err";m.textContent="Pega la llave primero.";return}
+  token=v;m.textContent="Comprobando…";
+  try{await load();store.set(v);$("tok").value="";renderList();show("panel")}
+  catch(e){token=null;m.className="msg err";m.textContent=e.message==="llave"?"La llave no tiene acceso. Revisa que hayas marcado el repositorio y el permiso Contents en Read and write.":"No se ha podido conectar ("+e.message+")."}
+});
+$("logout").addEventListener("click",()=>{store.del();token=null;posts=[];show("setup")});
+
+(async()=>{
+  if(!token){show("setup");return}
+  show("panel");
+  try{await load();renderList()}catch(e){if(e.message==="llave"){store.del();token=null;show("setup")}else{$("list").innerHTML=`<p class="empty">No se han podido cargar las entradas (${esc(e.message)}).</p>`}}
+})();
+}
+</script>
+</body>
+</html>
