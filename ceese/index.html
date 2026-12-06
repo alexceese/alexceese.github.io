@@ -133,10 +133,12 @@ textarea:focus{border-color:var(--mute)}
 .sr-tbtn:hover{color:var(--ink)}
 .sr-es{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(20px,2.6vw,24px);line-height:1.4;margin:0;color:var(--mute);text-wrap:balance}
 .off{visibility:hidden}
-.sr-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;margin:clamp(20px,5vh,48px) auto 0;width:100%}
-.sr-nav button{height:56px;border:1px solid var(--rule);font-size:15px;letter-spacing:.02em}
-.sr-nav button:last-child{border-color:var(--ink)}
-.sr-nav button:disabled{opacity:.35;cursor:default}
+.sr-nav{display:flex;justify-content:space-between;align-items:center;max-width:620px;margin:clamp(20px,5vh,48px) auto 0;width:100%}
+.sr-nav button{font-size:15px;letter-spacing:.03em;padding:12px 0;transition:opacity .3s}
+.sr-nav button:first-child{color:var(--mute)}
+.sr-nav button:last-child{border-bottom:1px solid var(--ink)}
+.sr-nav button:hover{opacity:.55}
+.sr-nav button:disabled{visibility:hidden}
 /* Ajustes */
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column;justify-content:center;padding:88px clamp(22px,6vw,72px) 60px;overflow-y:auto}
 .sheet>div{width:100%;max-width:576px;margin:0 auto}
@@ -282,11 +284,23 @@ textarea:focus{border-color:var(--mute)}
   </div>
 </div>
 
-<script src="reto.js?v=8"></script>
-<script src="mazo-basico.js?v=8"></script>
-<script src="mazo-phrasal.js?v=8"></script>
-<script src="mazo-intermedio.js?v=8"></script>
-<script src="tarjetas.js?v=8"></script>
+<!-- Si algo falla al cargar, mostrar un aviso con un botón que limpia la copia guardada y recarga -->
+<div id="oops" hidden style="position:fixed;inset:0;z-index:20;background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center;font:300 16px Inter,sans-serif;color:#8a8a8a">
+  <p style="margin:0">La página no ha cargado bien.</p>
+  <button type="button" id="oopsBtn" style="font:400 15px Inter,sans-serif;color:#1d1d1d;border-bottom:1px solid #1d1d1d;padding:12px 0">Recargar</button>
+  <small id="oopsMsg" style="font-size:12px;max-width:420px;word-break:break-word"></small>
+</div>
+<script>
+window.addEventListener("error",function(e){var o=document.getElementById("oops");if(!o||!o.hidden)return;o.hidden=false;o.style.display="flex";
+  document.getElementById("oopsMsg").textContent=(e.message||"")+" "+((e.filename||"").split("/").pop()||"");});
+document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
+  if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
+</script>
+<script src="reto.js?v=9"></script>
+<script src="mazo-basico.js?v=9"></script>
+<script src="mazo-phrasal.js?v=9"></script>
+<script src="mazo-intermedio.js?v=9"></script>
+<script src="tarjetas.js?v=9"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -392,7 +406,7 @@ function openDay(d,review){
       if(S.tareas.every(Boolean)) complete() };
     let act=null;
     if(it.anki&&!review){act=document.createElement("button");act.type="button";act.textContent=it.l+" →";
-      act.onclick=()=>Tarjetas.open({ruta:S.ruta,minutos:it.anki,onComplete:mark,onClose:()=>{ if(pending){pending=false;home()} else if(!viewing&&S.ultimo!==today()) openDay(d,false) }})}
+      act.onclick=()=>Tarjetas.open({ruta:S.ruta,dia:d,minutos:it.anki,onComplete:mark,onClose:()=>{ if(pending){pending=false;home()} else if(!viewing&&S.ultimo!==today()) openDay(d,false) }})}
     else if(it.view){act=document.createElement("button");act.type="button";act.textContent=it.l+" →";
       act.onclick=()=>{openViewer(it.view);mark()}}
     else if(it.url){act=document.createElement("a");act.href=it.url;act.target="_blank";act.rel="noopener";act.textContent=it.l+" ↗";
@@ -474,7 +488,7 @@ function drawStory(){
     const h=document.createElement("h2"); h.textContent=story.t||""; if(h.textContent) b.appendChild(h);
     if(story.audio){const a=document.createElement("audio");a.controls=true;a.preload="none";a.src=story.audio;b.appendChild(a)}
     const p=document.createElement("p"); p.className="st"; p.textContent=T.map(enTxt).join(" "); b.appendChild(p);
-    const nav=document.createElement("div"); nav.className="sr-nav"; nav.style.gridTemplateColumns="1fr";
+    const nav=document.createElement("div"); nav.className="sr-nav"; nav.style.justifyContent="center";
     nav.innerHTML='<button type="button">Hecho</button>'; nav.firstChild.onclick=closeViewer; b.appendChild(nav);
     return;
   }

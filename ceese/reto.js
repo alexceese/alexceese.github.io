@@ -37,9 +37,6 @@ window.RETO = {
   // Tu blog (para el premio del último día)
   blog: "https://alexceese.github.io/",
 
-  // TARJETAS (el "Anki" de la web): palabras nuevas que entran cada día.
-  nuevasDia: 10,
-
   // TARJETAS: minutos al día. Cada tramo empieza en el día "desde".
   // "nota" sale ese primer día del tramo, debajo de las tareas.
   anki: [
@@ -52,11 +49,12 @@ window.RETO = {
 
   // Las tres rutas (el nivel que elige el alumno al empezar).
   // mazos = de dónde salen las tarjetas nuevas, en orden. "basico:50" = el básico desde la tarjeta 51.
-  // nuevas = tarjetas nuevas al día.
+  // nuevas = [primer día, último día]: las palabras nuevas bajan poco a poco (día 1: 20 … día 30: 1).
+  //          El último día, si hay código de premio, la única palabra nueva es ese código.
   rutas: {
-    cero:    { nombre: "Desde cero", mazos: ["basico", "phrasal"],          nuevas: 10 },
-    base:    { nombre: "Base",       mazos: ["basico:50", "phrasal"],       nuevas: 10 },
-    soltura: { nombre: "Soltura",    mazos: ["phrasal", "intermedio"],      nuevas: 12 },
+    cero:    { nombre: "Desde cero", mazos: ["basico", "phrasal"],          nuevas: [20, 1] },
+    base:    { nombre: "Base",       mazos: ["basico:50", "phrasal"],       nuevas: [20, 1] },
+    soltura: { nombre: "Soltura",    mazos: ["phrasal", "intermedio"],      nuevas: [14, 1] },
   },
 
   // VÍDEOS por ruta, en orden: el día 1 usa el primero, el 2 el segundo…

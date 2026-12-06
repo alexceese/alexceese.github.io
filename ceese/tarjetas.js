@@ -7,7 +7,10 @@
 */
 (()=>{
 const KEY="ceese-tarjetas";
-const NUEVAS_DIA=ruta=>{const R=window.RETO||{};return (R.rutas&&R.rutas[ruta]&&R.rutas[ruta].nuevas)||R.nuevasDia||10};
+// Palabras nuevas del día: empiezan altas y bajan hasta el último día ([inicio, fin]).
+const NUEVAS_DIA=(ruta,dia)=>{const R=window.RETO||{}, N=R.dias||30, n=(R.rutas&&R.rutas[ruta]&&R.rutas[ruta].nuevas)||10;
+  if(!Array.isArray(n)) return n; const [a,b]=n; return Math.max(b,Math.round(a-(a-b)*(Math.min(dia,N)-1)/Math.max(1,N-1)))};
+const CODIGO=dia=>{const R=window.RETO||{}, N=R.dias||30, p=R.premios&&R.premios[N]; return dia>=N&&p&&p.codigo?p.codigo:""};
 const DAY=()=>{const n=new Date();return Math.floor((n-n.getTimezoneOffset()*60000)/864e5)};
 
 /* Mazos → tarjetas con id estable */
@@ -52,13 +55,15 @@ const css=`
 .tj-es{font-size:clamp(22px,3vw,28px);font-weight:500;margin:0;letter-spacing:-.01em}
 .tj-tr{font-size:15px;font-weight:300;color:var(--mute);margin:10px 0 0}
 .tj-foot{max-width:620px;width:100%;margin:0 auto}
-.tj-foot{height:58px}
-.tj-show{width:100%;height:58px;border:1px solid var(--ink);font-size:15px;letter-spacing:.03em}
-.tj-ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tj-ans button{height:58px;padding:0 4px;border:1px solid var(--rule);font-size:14px;line-height:1.3;transition:border-color .2s}
-.tj-ans button:hover{border-color:var(--ink)}
-.tj-ans small{display:block;font-size:11.5px;font-weight:300;color:var(--mute)}
-.tj-ans .g{border-color:var(--ink)}
+.tj-foot{height:58px;display:flex;align-items:center;justify-content:center}
+.tj-show{font-size:15px;letter-spacing:.03em;padding:12px 0;border-bottom:1px solid var(--ink);transition:opacity .3s}
+.tj-show:hover{opacity:.55}
+.tj-ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.tj-ans button{height:58px;padding:0 4px;border:0!important;border:1px solid var(--rule);font-size:14px;line-height:1.3;transition:border-color .2s}
+.tj-ans button:hover{opacity:.55}
+.tj-ans small{display:block;font-size:11.5px;font-weight:300;color:var(--mute);margin-top:8px}
+.tj-ans .g span{border-bottom:1px solid var(--ink);padding-bottom:3px}
+.tj-ans button:first-child{color:var(--mute)}
 .tj-pause{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none}
 .tj-pause[hidden]{display:none}
 .tj-pause p{margin:0 0 6px;font-size:clamp(24px,3vw,32px);font-weight:500}
@@ -92,13 +97,16 @@ let S=null, tick=null;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const ivlTxt=d=>d<1?"<10 min":d<30?Math.round(d)+" d":Math.round(d/30)+" m";
 
-function buildQueue(ruta){
+function buildQueue(ruta,dia){
   const today=DAY(), all=ALL(), byId={};all.forEach(c=>byId[c.id]=c);
   const due=Object.keys(D.c).filter(id=>byId[id]&&D.c[id].d<=today).map(id=>byId[id]);
   due.sort(()=>Math.random()-.5);
   const pool=SECUENCIA(ruta);
-  const left=Math.max(0,NUEVAS_DIA(ruta)-(D.hoy.nuevas||0));
-  const fresh=pool.filter(c=>!D.c[c.id]).slice(0,left);
+  const left=Math.max(0,NUEVAS_DIA(ruta,dia)-(D.hoy.nuevas||0));
+  // El último día, la única palabra nueva es el código de la entrada de Alex
+  const code=CODIGO(dia);
+  const fresh=code?(D.hoy.nuevas?[]:[{id:"code",en:code.toUpperCase(),es:"Es tu código para abrir una entrada de Alex.",ej:"",ejEs:""}])
+                  :pool.filter(c=>!D.c[c.id]).slice(0,left);
   // Mezcla: una nueva cada pocos repasos
   const q=[];let i=0,j=0;
   while(i<due.length||j<fresh.length){ if(j<fresh.length&&(q.length%3===0||i>=due.length))q.push(fresh[j++]);else q.push(due[i++]); }
@@ -118,6 +126,7 @@ function previews(c){
 
 function answer(g){
   const c=S.q.shift(), today=DAY();
+  if(c.id==="code"){D.hoy.nuevas=1;save();return next()}
   D.hist=D.hist||{}; D.hist[today]=(D.hist[today]||0)+1;
   let s=D.c[c.id];
   if(!s){s=D.c[c.id]={s:"learn",step:0,i:0,e:2.5,d:today};D.hoy.nuevas=(D.hoy.nuevas||0)+1}
@@ -167,7 +176,7 @@ function reveal(){
   card.querySelector(".tj-back").classList.remove("tj-off");
   const p=previews(c), names=["Otra vez","Difícil","Bien"];
   const foot=el.querySelector(".tj-foot");
-  foot.innerHTML='<div class="tj-ans">'+names.map((n,i)=>'<button type="button" data-g="'+(i+1)+'"'+(i===2?' class="g"':'')+'>'+n+'<small>'+p[i]+'</small></button>').join("")+'</div>';
+  foot.innerHTML='<div class="tj-ans">'+names.map((n,i)=>'<button type="button" data-g="'+(i+1)+'"'+(i===2?' class="g"':'')+'><span>'+n+'</span><small>'+p[i]+'</small></button>').join("")+'</div>';
   foot.querySelectorAll("button").forEach(b=>b.onclick=()=>answer(+b.dataset.g));
 }
 
@@ -206,13 +215,13 @@ function close(){
   el.hidden=true; el.innerHTML=""; const c=S&&S.onClose; S=null; c&&c();
 }
 
-function open({ruta,minutos,onComplete,onClose}){
+function open({ruta,dia,minutos,onComplete,onClose}){
   load();
   const today=DAY();
   if(D.hoy.day!==today) D.hoy={day:today,nuevas:0,rest:minutos*60,done:false};
   if(D.hoy.rest==null) D.hoy.rest=minutos*60;
   save();
-  S={q:buildQueue(ruta),rest:D.hoy.rest,paused:false,ended:false,last:Date.now(),onComplete,onClose};
+  S={q:buildQueue(ruta,dia),rest:D.hoy.rest,paused:false,ended:false,last:Date.now(),onComplete,onClose};
   el.innerHTML='<div class="tj-top"><button type="button" class="tj-x">← Salir</button><div class="tj-clock"><span class="tj-time"></span><button type="button" class="tj-pp" aria-label="Pausar">'+I.pause+'</button></div></div>'+
     '<p class="tj-count"></p><div class="tj-card"></div><div class="tj-pause" hidden><p>En pausa</p><span>Pulsa ▶ para seguir</span></div><div class="tj-foot"></div>';
   el.querySelector(".tj-x").onclick=close;
