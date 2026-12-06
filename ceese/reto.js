@@ -7,6 +7,46 @@
 
 function PRUEBA_VIDEO(){ return { t: "", lista: "UUths2sYQGs7flvqvYYskDKQ", dur: "9:30" }; }
 
+// Repite cada historia de ejemplo n veces (solo mientras no haya historias reales)
+function RELLENO(lista,n){ return lista.flatMap(h=>Array(n).fill(h)); }
+
+function EJEMPLO_2(){ return {
+  t: "The noisy neighbor",
+  texto: [
+    ["Anna lives in a small flat in the city.", "Anna vive en un piso pequeño en la ciudad."],
+    ["Every night, her neighbor plays the drums.", "Todas las noches, su vecino toca la batería."],
+    ["Anna can't sleep, and she is very tired at work.", "Anna no puede dormir y está muy cansada en el trabajo."],
+    ["One evening, she knocks on his door.", "Una tarde, llama a su puerta."],
+    ["A man opens the door. It's Jake!", "Un hombre abre la puerta. ¡Es Jake!"],
+    ["\"Hi, I'm Anna. I live next door,\" she says.", "\"Hola, soy Anna. Vivo en la puerta de al lado\", dice."],
+    ["\"Your music is great, but it's very loud at night.\"", "\"Tu música es genial, pero está muy alta por la noche.\""],
+    ["Jake is surprised. \"Oh, I'm sorry! I didn't know.\"", "Jake se sorprende. \"¡Oh, lo siento! No lo sabía.\""],
+    ["\"Can you play in the afternoon?\" Anna asks.", "\"¿Puedes tocar por la tarde?\", pregunta Anna."],
+    ["\"Sure. From four to eight. Is that okay?\"", "\"Claro. De cuatro a ocho. ¿Te va bien?\""],
+    ["Anna smiles. \"Perfect. Thank you, Jake.\"", "Anna sonríe. \"Perfecto. Gracias, Jake.\""],
+    ["That night, Anna sleeps very well.", "Esa noche, Anna duerme muy bien."],
+  ],
+  glosario: { "flat": "piso", "drums": "batería", "knocks": "llama (a la puerta)", "evening": "tarde-noche", "loud": "alto (volumen)", "surprised": "sorprendido", "afternoon": "tarde", "perfect": "perfecto", "sure": "claro" },
+};}
+
+function EJEMPLO_3(){ return {
+  t: "A job interview",
+  texto: [
+    ["Jake has a job interview on Monday, and he's really nervous.", "Jake tiene una entrevista de trabajo el lunes y está muy nervioso."],
+    ["He has been looking for a new job for almost six months.", "Lleva casi seis meses buscando un trabajo nuevo."],
+    ["On Sunday night, he can't stop thinking about it.", "El domingo por la noche, no puede dejar de pensar en ello."],
+    ["Anna calls him to check how he's feeling.", "Anna le llama para ver cómo se siente."],
+    ["\"Relax,\" she says. \"Just be yourself and tell them about your experience.\"", "\"Relájate\", dice. \"Sé tú mismo y háblales de tu experiencia.\""],
+    ["\"What if they ask me something I don't know?\"", "\"¿Y si me preguntan algo que no sé?\""],
+    ["\"Then be honest. Nobody expects you to know everything.\"", "\"Entonces sé sincero. Nadie espera que lo sepas todo.\""],
+    ["The next morning, Jake arrives early and takes a deep breath.", "A la mañana siguiente, Jake llega temprano y respira hondo."],
+    ["The interview goes better than he expected.", "La entrevista sale mejor de lo que esperaba."],
+    ["Two days later, he gets an email: they want him for the job!", "Dos días después, le llega un correo: ¡le quieren para el puesto!"],
+    ["He calls Anna immediately. \"I got it! Thank you for the advice.\"", "Llama a Anna inmediatamente. \"¡Me lo han dado! Gracias por el consejo.\""],
+  ],
+  glosario: { "interview": "entrevista", "honest": "sincero", "nobody": "nadie", "deep": "profundo", "breath": "respiración", "email": "correo electrónico", "yourself": "tú mismo", "six": "seis", "check": "comprobar" },
+};}
+
 function EJEMPLO(){ return {
   t: "Jake wants coffee",
   texto: [
@@ -52,9 +92,9 @@ window.RETO = {
   // nuevas = [primer día, último día]: las palabras nuevas bajan poco a poco (día 1: 20 … día 30: 1).
   //          El último día, si hay código de premio, la única palabra nueva es ese código.
   rutas: {
-    cero:    { nombre: "Desde cero", mazos: ["basico", "phrasal"],          nuevas: [20, 1] },
-    base:    { nombre: "Base",       mazos: ["basico:50", "phrasal"],       nuevas: [20, 1] },
-    soltura: { nombre: "Soltura",    mazos: ["phrasal", "intermedio"],      nuevas: [14, 1] },
+    cero:    { nombre: "Desde cero", mazos: ["basico", "phrasal"],          nuevas: [20, 1], desdeHistoria: 0 },
+    base:    { nombre: "Base",       mazos: ["basico:50", "phrasal"],       nuevas: [20, 1], desdeHistoria: 12 },
+    soltura: { nombre: "Soltura",    mazos: ["phrasal", "intermedio"],      nuevas: [14, 1], desdeHistoria: 24 },
   },
 
   // VÍDEOS por ruta, en orden: el día 1 usa el primero, el 2 el segundo…
@@ -68,16 +108,15 @@ window.RETO = {
     soltura: [PRUEBA_VIDEO()],
   },
 
-  // MINIHISTORIAS por ruta, igual que los vídeos. Se leen DENTRO de la web.
-  // Formato: { t: "Título", texto: [ ["Frase en inglés.", "Su traducción."], ... ], audio: "" (opcional, .mp3) }
-  // Cada línea es UNA frase: así se puede leer frase a frase y ver su traducción.
-  // El tiempo de lectura se calcula solo (múltiplos de 2). Si quieres fijarlo, añade  min: 4
-  // La de ejemplo es solo para ver cómo queda: cámbiala por las tuyas.
-  historias: {
-    cero:    [EJEMPLO()],
-    base:    [EJEMPLO()],
-    soltura: [EJEMPLO()],
-  },
+  // MINIHISTORIAS: UNA sola lista, ordenada de más fácil a más difícil. Se leen DENTRO de la web.
+  // Cada nivel empieza en un punto distinto de la lista ("desdeHistoria" en las rutas):
+  //   Desde cero → historia 1 el día 1 · Base → historia 13 el día 1 · Soltura → historia 25 el día 1.
+  //   Así la historia del día 25 de "Desde cero" es la del día 1 de "Soltura" (se reciclan).
+  // Formato: { t: "Título", texto: [ ["Frase en inglés.", "Su traducción."], ... ],
+  //            glosario: { "palabra": "significado" } (opcional, para palabras que no estén en las tarjetas),
+  //            audio: "" (opcional, .mp3), min: 4 (opcional; si no, se calcula solo) }
+  // AHORA: 3 historias de ejemplo repetidas para ver la diferencia entre niveles. Cámbialas por las tuyas.
+  historias: RELLENO([EJEMPLO(), EJEMPLO_2(), EJEMPLO_3()], 12),
 
   // BUZÓN de quejas y sugerencias. Rellena UNA de las dos opciones:
   //  - formspree: el enlace de tu formulario de formspree.io (los mensajes te llegan al email sin mostrarlo)
