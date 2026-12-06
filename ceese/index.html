@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>90 días de inglés · Ceese</title>
+<meta name="description" content="Un reto guiado de 90 días para aprender inglés: escuchar, leer y repasar un poco cada día.">
+<meta property="og:title" content="90 días de inglés">
+<meta property="og:description" content="Un poco cada día. Un reto guiado según tu nivel.">
+<meta property="og:url" content="https://alexceese.github.io/ceese/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet">
+<style>
+/* Misma hoja que "Dilo, Alex.": papel blanco, tinta casi negra, Inter + Cormorant en cursiva.
+   Una pantalla = una frase y pocas opciones. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1d;--mute:#8a8a8a;--rule:#e6e6e6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--mute);outline-offset:4px}
+
+/* Marco fijo */
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) clamp(18px,3vw,34px) 0;z-index:5}
+.top a,.top button,.foot a,.foot button{font-size:13px;font-weight:300;letter-spacing:.03em;color:var(--mute);text-decoration:none;padding:12px 0;transition:color .4s}
+.top a:hover,.top button:hover,.foot a:hover,.foot button:hover{color:var(--ink)}
+.foot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:0 clamp(18px,3vw,34px) max(10px,env(safe-area-inset-bottom));z-index:5}
+.bar{position:fixed;top:0;left:0;height:2px;background:var(--ink);width:0;transition:width .8s ease;z-index:6}
+
+/* Pantallas */
+.screen{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:88px clamp(22px,6vw,72px) 96px;max-width:720px;margin:0 auto}
+.screen[hidden]{display:none}
+.screen.center{align-items:center;text-align:center}
+.in{animation:in .6s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{margin:0;font-weight:500;font-size:clamp(36px,6vw,72px);line-height:1.08;letter-spacing:-.025em}
+h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.quote{font-family:"Cormorant Garamond",Garamond,Georgia,serif;font-style:italic;font-size:clamp(19px,2.2vw,26px);line-height:1.4;margin:18px 0 0;text-wrap:balance}
+.mute{color:var(--mute)}
+.small{font-size:14px;font-weight:300;color:var(--mute);margin:28px 0 0}
+.go{margin-top:44px;font-size:15px;font-weight:400;letter-spacing:.03em;padding:14px 0;border-bottom:1px solid var(--ink);transition:opacity .3s}
+.go:hover{opacity:.55}
+
+/* Opciones (nivel) */
+.opts{margin:40px 0 0;padding:0;list-style:none}
+.opts button{display:block;width:100%;text-align:left;padding:22px 0;border-top:1px solid var(--rule);transition:opacity .35s}
+.opts li:last-child button{border-bottom:1px solid var(--rule)}
+.opts b{display:block;font-weight:500;font-size:clamp(18px,2vw,22px);letter-spacing:-.01em;transition:transform .35s}
+.opts span{display:block;color:var(--mute);font-size:15px;font-weight:300;margin-top:2px}
+.opts:hover button{opacity:.35}
+.opts button:hover,.opts button:focus-visible{opacity:1}
+.opts button:hover b{transform:translateX(10px)}
+
+/* Día */
+.day{display:flex;align-items:baseline;gap:12px}
+.day small{font-size:15px;font-weight:300;color:var(--mute)}
+.tasks{margin:44px 0 0;padding:0;list-style:none}
+.task{display:grid;grid-template-columns:28px 1fr auto;gap:16px;align-items:center;padding:20px 0;border-top:1px solid var(--rule)}
+.task:last-child{border-bottom:1px solid var(--rule)}
+.chk{width:22px;height:22px;border:1px solid #c9c9c9;border-radius:50%;display:grid;place-items:center;transition:background .3s,border-color .3s}
+.chk svg{width:12px;height:12px;stroke:#fff;stroke-width:2;fill:none;opacity:0;transition:opacity .2s}
+.task.done .chk{background:var(--ink);border-color:var(--ink)}
+.task.done .chk svg{opacity:1}
+.task .what{text-align:left}
+.task b{display:block;font-weight:500;font-size:17px;transition:color .3s}
+.task span{display:block;font-size:14.5px;font-weight:300;color:var(--mute)}
+.task.done b{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#b4b4b4}
+.task .open{font-size:14px;font-weight:300;color:var(--mute);text-decoration:none;padding:12px 0 12px 8px;white-space:nowrap}
+.task .open:hover{color:var(--ink)}
+.help{font-size:14px;font-weight:300;color:var(--mute);margin:14px 0 0}
+.help a{color:var(--ink)}
+
+/* Premio */
+.gift{margin:44px 0 0;padding:26px 0 0;border-top:1px solid var(--rule)}
+.code{display:flex;gap:10px;margin:16px 0 18px;justify-content:center}
+.code i{font-style:normal;width:48px;height:58px;display:grid;place-items:center;border:1px solid var(--rule);font-size:24px;font-weight:300;text-transform:uppercase}
+
+/* Ajustes */
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column;justify-content:center;padding:88px clamp(22px,6vw,72px) 60px;overflow-y:auto}
+.sheet>div{width:100%;max-width:576px;margin:0 auto}
+.sheet[hidden]{display:none}
+.sheet .opts{margin-top:28px}
+.sheet input{font:300 22px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;border:0;border-bottom:1px solid var(--rule);padding:10px 0;width:100%;outline:none;background:none;color:var(--ink)}
+.sheet input:focus{border-color:var(--ink)}
+.msg{font-size:14px;color:var(--mute);min-height:1.5em;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar" aria-hidden="true"></div>
+<header class="top">
+  <a href="https://alexceese.github.io/" id="toBlog">Dilo, Alex.</a>
+  <button type="button" id="openSet" hidden>Ajustes</button>
+</header>
+
+<!-- 1 · Portada -->
+<section class="screen center" id="s-start" hidden>
+  <h1>90 días de inglés.</h1>
+  <p class="quote">Un poco cada día.</p>
+  <button class="go" type="button" id="begin">Empezar</button>
+  <p class="small">Sin registro. Tu progreso se guarda en este dispositivo.</p>
+</section>
+
+<!-- 2 · Nivel -->
+<section class="screen" id="s-level" hidden>
+  <h2>¿Cuánto inglés sabes?</h2>
+  <ul class="opts" id="levels">
+    <li><button type="button" data-r="cero"><b>Nada o casi nada</b><span>Empiezo de cero.</span></button></li>
+    <li><button type="button" data-r="base"><b>Entiendo frases sencillas</b><span>Me cuesta seguir una conversación.</span></button></li>
+    <li><button type="button" data-r="soltura"><b>Me defiendo</b><span>Quiero soltarme y entender más.</span></button></li>
+  </ul>
+  <p class="small">Puedes cambiarlo cuando quieras.</p>
+</section>
+
+<!-- 3 · Día -->
+<section class="screen" id="s-day" hidden>
+  <div class="day"><h1 id="dNum"></h1><small>de 90</small></div>
+  <p class="quote" id="dQuote"></p>
+  <ul class="tasks" id="tasks"></ul>
+  <p class="help" id="dHelp" hidden></p>
+</section>
+
+<!-- 4 · Día completado -->
+<section class="screen center" id="s-done" hidden>
+  <h2 id="cTitle"></h2>
+  <p class="quote" id="cQuote"></p>
+  <div class="gift" id="gift" hidden>
+    <p class="mute" style="margin:0;font-size:15px">Has desbloqueado una entrada de Alex.</p>
+    <div class="code" id="gCode"></div>
+    <a class="go" id="gLink" href="#" style="margin-top:0">Leerla</a>
+  </div>
+  <p class="small" id="cNext"></p>
+</section>
+
+<footer class="foot">
+  <a href="https://www.youtube.com/" id="toChannel" target="_blank" rel="noopener">Ceese Comprehensible Input</a>
+  <span></span>
+</footer>
+
+<!-- Ajustes -->
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Ajustes">
+  <div id="setMain">
+    <h2>Ajustes</h2>
+    <ul class="opts">
+      <li><button type="button" id="setLevel"><b>Cambiar de nivel</b><span id="setLevelNow"></span></button></li>
+      <li><button type="button" id="setMove"><b>Llevar mi progreso a otro móvil</b><span>Con un código corto.</span></button></li>
+      <li><button type="button" id="setGifts" hidden><b>Mis entradas desbloqueadas</b><span id="setGiftsN"></span></button></li>
+      <li><button type="button" id="setReset"><b>Empezar de nuevo</b><span>Borra el progreso de este dispositivo.</span></button></li>
+    </ul>
+    <button class="go" type="button" id="closeSet">Volver</button>
+  </div>
+  <div id="setCode" hidden>
+    <h2>Tu código</h2>
+    <p class="mute" style="font-size:15px;font-weight:300">Apúntalo. En el otro móvil, abre esta página y pégalo abajo.</p>
+    <div class="code" id="myCode" style="justify-content:flex-start;margin:22px 0 34px"></div>
+    <label class="mute" for="codeIn" style="font-size:14px;font-weight:300">¿Vienes de otro móvil? Escribe tu código:</label>
+    <input id="codeIn" maxlength="4" autocomplete="off" spellcheck="false" placeholder="____">
+    <p class="msg" id="codeMsg"></p>
+    <button class="go" type="button" id="codeBack">Volver</button>
+  </div>
+  <div id="setGiftList" hidden>
+    <h2>Entradas desbloqueadas</h2>
+    <ul class="opts" id="giftList"></ul>
+    <button class="go" type="button" id="giftBack">Volver</button>
+  </div>
+</div>
+
+<script src="reto.js"></script>
+<script>
+(()=>{
+const R=window.RETO, $=id=>document.getElementById(id);
+const KEY="ceese-reto-90", LET={cero:"C",base:"B",soltura:"S"};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+
+/* Estado guardado en el propio dispositivo */
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{ruta:null,hechos:0,ultimo:null,dia:null,tareas:[false,false,false]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* Estadísticas anónimas (GoatCounter) */
+const ev=(path,title)=>{try{window.goatcounter&&goatcounter.count&&goatcounter.count({path,title,event:true})}catch(e){}};
+
+/* Enlaces fijos */
+$("toBlog").href=R.blog; $("toChannel").href=R.canal;
+
+const screens=["s-start","s-level","s-day","s-done"];
+function show(id){
+  screens.forEach(s=>{const el=$(s);el.hidden=s!==id;el.classList.toggle("in",s===id)});
+  $("openSet").hidden=!S.ruta;
+  $("bar").style.width=(S.ruta?S.hechos/90*100:0)+"%";
+  window.scrollTo(0,0);
+}
+
+const pick=(list,d)=>list&&list.length?list[(d-1)%list.length]:null;
+const bloque=d=>d<=30?0:d<=60?1:2;
+const frase=d=>R.especiales[d]||R.frases[(d-1)%R.frases.length];
+
+function render(){
+  if(!S.ruta) return show("s-start");
+  if(S.ultimo===today()||S.hechos>=90) return renderDone();
+  const d=S.hechos+1;
+  if(S.dia!==d){S.dia=d;S.tareas=[false,false,false];save()}
+  const ruta=R.rutas[S.ruta];
+  const v=pick(R.videos[S.ruta],d), h=pick(R.historias[S.ruta],d);
+  const items=[
+    {b:"Repasar en Anki", s:ruta.nuevas[bloque(d)]+" tarjetas nuevas y los repasos del día", url:ruta.mazo.url&&d===1?ruta.mazo.url:"", l:"Mazo"},
+    {b:"Escuchar", s:v?v.t:"Un vídeo de tu nivel en el canal", url:v?v.url:R.canal, l:"Ver"},
+    {b:"Leer", s:h?h.t:"La minihistoria del día", url:h?h.url:"", l:"Leer"},
+  ];
+  $("dNum").textContent="Día "+d;
+  $("dQuote").textContent=frase(d);
+  const ul=$("tasks"); ul.innerHTML="";
+  items.forEach((it,i)=>{
+    const li=document.createElement("li");
+    li.className="task"+(S.tareas[i]?" done":"");
+    li.innerHTML='<button type="button" class="chk" aria-label="Marcar como hecho"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-4.9"/></svg></button><button type="button" class="what"><b></b><span></span></button>';
+    li.querySelector("b").textContent=it.b;
+    li.querySelector("span").textContent=it.s;
+    if(it.url){const a=document.createElement("a");a.className="open";a.href=it.url;a.target="_blank";a.rel="noopener";a.textContent=it.l+" ↗";li.appendChild(a)}
+    else li.appendChild(document.createElement("span"));
+    const toggle=()=>{S.tareas[i]=!S.tareas[i];save();li.classList.toggle("done",S.tareas[i]);
+      if(S.tareas.every(Boolean)) setTimeout(complete,450)};
+    li.querySelector(".chk").onclick=toggle; li.querySelector(".what").onclick=toggle;
+    ul.appendChild(li);
+  });
+  const help=$("dHelp");
+  if(d===1){help.hidden=false;help.innerHTML='¿Primera vez con Anki? <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener">Descárgalo gratis ↗</a> e importa el mazo. Marca cada tarea al terminarla.'}
+  else help.hidden=true;
+  show("s-day");
+}
+
+function complete(){
+  if(!S.tareas.every(Boolean)) return;
+  S.hechos=Math.min(90,S.hechos+1); S.ultimo=today(); S.dia=null; save();
+  ev("reto/dia-"+S.hechos,"Día "+S.hechos+" completado");
+  renderDone();
+}
+
+function renderDone(){
+  const d=S.hechos;
+  $("cTitle").textContent=d>=90?"Reto completado.":"Día "+d+" completado.";
+  $("cQuote").textContent=d>=90?R.especiales[90]:"Bien hecho. Lo difícil era hacerlo hoy.";
+  $("cNext").textContent=d>=90?"Grábate un minuto hablando en inglés y compáralo con el primer día.":"Vuelve mañana para el día "+(d+1)+".";
+  const p=R.premios[d], g=$("gift");
+  if(p&&p.codigo){
+    g.hidden=false;
+    $("gCode").innerHTML=[...p.codigo].map(c=>"<i>"+c.replace(/[<>&]/g,"")+"</i>").join("");
+    $("gLink").href=R.blog+(p.id?"#e-"+p.id:"");
+  } else g.hidden=true;
+  show("s-done");
+}
+
+/* Portada y nivel */
+$("begin").onclick=()=>show("s-level");
+$("levels").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-r]"); if(!b) return;
+  const nueva=!S.ruta; S.ruta=b.dataset.r; save();
+  ev("reto/nivel-"+S.ruta,"Nivel: "+R.rutas[S.ruta].nombre);
+  if(nueva) ev("reto/empieza","Empieza el reto");
+  render();
+});
+
+/* Ajustes */
+const sheet=$("sheet");
+const panel=id=>["setMain","setCode","setGiftList"].forEach(p=>$(p).hidden=p!==id);
+function openSettings(){
+  $("setLevelNow").textContent="Ahora: "+(S.ruta?R.rutas[S.ruta].nombre:"—");
+  const got=Object.keys(R.premios).filter(k=>S.hechos>=+k&&R.premios[k].codigo);
+  $("setGifts").hidden=!got.length; $("setGiftsN").textContent=got.length+" de 3";
+  panel("setMain"); sheet.hidden=false;
+}
+$("openSet").onclick=openSettings;
+$("closeSet").onclick=()=>sheet.hidden=true;
+$("setLevel").onclick=()=>{sheet.hidden=true;show("s-level")};
+$("setReset").onclick=()=>{
+  if(!confirm("¿Seguro? Se borrará tu progreso en este dispositivo.")) return;
+  S={ruta:null,hechos:0,ultimo:null,dia:null,tareas:[false,false,false]};save();sheet.hidden=true;render();
+};
+$("setMove").onclick=()=>{
+  const c=LET[S.ruta]+String(S.hechos).padStart(2,"0")+(S.ultimo===today()?"H":"X");
+  $("myCode").innerHTML=[...c].map(x=>"<i>"+x+"</i>").join("");
+  $("codeIn").value="";$("codeMsg").textContent="";panel("setCode");
+};
+$("codeIn").addEventListener("input",e=>{
+  const v=e.target.value.toUpperCase().trim(), m=v.match(/^([CBS])(\d\d)([HX])$/);
+  if(v.length<4){$("codeMsg").textContent="";return}
+  if(!m||+m[2]>90){$("codeMsg").textContent="Ese código no es válido.";return}
+  S.ruta=Object.keys(LET).find(k=>LET[k]===m[1]);S.hechos=+m[2];
+  S.ultimo=m[3]==="H"?today():null;S.dia=null;save();
+  $("codeMsg").textContent="Listo. Seguimos en el día "+Math.min(90,S.hechos+1)+".";
+  setTimeout(()=>{sheet.hidden=true;render()},900);
+});
+$("codeBack").onclick=()=>panel("setMain");
+$("setGifts").onclick=()=>{
+  const ul=$("giftList");ul.innerHTML="";
+  Object.keys(R.premios).forEach(k=>{
+    const p=R.premios[k]; if(S.hechos<+k||!p.codigo) return;
+    const li=document.createElement("li");
+    li.innerHTML='<button type="button"><b></b><span></span></button>';
+    li.querySelector("b").textContent="Día "+k+" · código "+p.codigo.toUpperCase();
+    li.querySelector("span").textContent="Abrir en Dilo, Alex.";
+    li.querySelector("button").onclick=()=>location.href=R.blog+(p.id?"#e-"+p.id:"");
+    ul.appendChild(li);
+  });
+  panel("setGiftList");
+};
+addEventListener("keydown",e=>{if(e.key==="Escape")sheet.hidden=true});
+
+render();
+})();
+</script>
+
+<!-- GoatCounter: estadísticas de visitas (gratis, sin cookies) -->
+<script data-goatcounter="https://alexceese.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
