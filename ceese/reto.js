@@ -5,10 +5,10 @@
   Guarda el archivo y la web se actualiza sola.
 */
 
-function PRUEBA_VIDEO(){ return { t: "Prueba · vídeos del canal", lista: "UUths2sYQGs7flvqvYYskDKQ", dur: "9:30" }; }
+function PRUEBA_VIDEO(){ return { t: "", lista: "UUths2sYQGs7flvqvYYskDKQ", dur: "9:30" }; }
 
 function EJEMPLO(){ return {
-  t: "Ejemplo · Jake wants coffee",
+  t: "Jake wants coffee",
   texto: [
     "It is Monday morning. Jake is tired. He wants a coffee.",
     "He goes to a small coffee shop. Anna works there.",
@@ -68,6 +68,11 @@ window.RETO = {
     base:    [EJEMPLO()],
     soltura: [EJEMPLO()],
   },
+
+  // BUZÓN de quejas y sugerencias. Rellena UNA de las dos opciones:
+  //  - formspree: el enlace de tu formulario de formspree.io (los mensajes te llegan al email sin mostrarlo)
+  //  - email: tu dirección (se abre la app de correo del alumno con el mensaje escrito)
+  buzon: { formspree: "", email: "" },
 
   // Premios: al completar estos días se muestra un código para abrir una entrada de tu blog.
   // id = el id de la entrada en entradas.js ; codigo = su código de 4 caracteres

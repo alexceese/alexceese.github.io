@@ -82,6 +82,21 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
 .help a{color:var(--ink)}
 .help b{font-weight:500;color:var(--ink)}
 
+/* Progreso */
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:420px}
+.grid .blk{grid-column:1/-1;height:8px}
+.cell{aspect-ratio:1;border-radius:3px;background:#f1f1f1;border:0;padding:0;transition:transform .2s}
+.cell.on{cursor:pointer}.cell.on:hover{transform:scale(1.15)}
+.cell.l1{background:#c6e48b}.cell.l2{background:#7bc96f}.cell.l3{background:#239a3b}.cell.l4{background:#196127}
+.cell.now{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cell:disabled{cursor:default}
+.stats{display:flex;gap:clamp(28px,6vw,56px);margin-top:44px}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-weight:500;font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;line-height:1.1}
+.stats span{font-size:13px;font-weight:300;color:var(--mute);margin-top:4px}
+.task.ro .chk,.task.ro .what{cursor:default}
+textarea{width:100%;margin:26px 0 0;font:300 17px/1.6 Inter,sans-serif;color:var(--ink);border:1px solid var(--rule);padding:14px;resize:vertical;outline:none;border-radius:0;background:none}
+textarea:focus{border-color:var(--mute)}
 /* Premio */
 .gift{margin:44px 0 0;padding:26px 0 0;border-top:1px solid var(--rule)}
 .code{display:flex;gap:10px;margin:16px 0 18px;justify-content:center}
@@ -121,7 +136,7 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
 
 <div class="bar" id="bar" aria-hidden="true"></div>
 <header class="top">
-  <span></span>
+  <button type="button" id="topLeft" hidden>Progreso</button>
   <button type="button" id="openSet" hidden>Ajustes</button>
 </header>
 
@@ -152,6 +167,12 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
   <p class="help" id="dHelp" hidden></p>
 </section>
 
+<!-- 3b · Progreso -->
+<section class="screen" id="s-prog" hidden>
+  <div class="grid" id="grid" aria-label="Días del reto"></div>
+  <div class="stats" id="stats"></div>
+</section>
+
 <!-- 4 · Día completado -->
 <section class="screen center" id="s-done" hidden>
   <h2 id="cTitle"></h2>
@@ -162,6 +183,7 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
     <a class="go" id="gLink" href="#" style="margin-top:0">Leerla</a>
   </div>
   <p class="small" id="cNext"></p>
+  <button type="button" class="go" id="seeDay" style="margin-top:28px">Ver el día</button>
   <button type="button" class="go installBtn" hidden style="margin-top:28px">Añadir a la pantalla de inicio</button>
 </section>
 
@@ -186,6 +208,7 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
       <li><button type="button" id="setMove"><b>Llevar mi progreso a otro móvil</b><span>Con un código corto.</span></button></li>
       <li><button type="button" id="setGifts" hidden><b>Mis entradas desbloqueadas</b><span id="setGiftsN"></span></button></li>
       <li><button type="button" class="installBtn" hidden><b>Añadir a la pantalla de inicio</b><span>Ábrelo como una app, sin buscar el enlace.</span></button></li>
+      <li><button type="button" id="setFeed"><b>Quejas y sugerencias</b><span>Tu opinión mejora el curso.</span></button></li>
       <li><button type="button" id="setReset"><b>Empezar de nuevo</b><span>Borra el progreso de este dispositivo.</span></button></li>
     </ul>
     <button class="go" type="button" id="closeSet">Volver</button>
@@ -219,6 +242,23 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
     </div>
     <button class="go" type="button" id="instBack">Volver</button>
   </div>
+  <div id="setFeedPick" hidden>
+    <h2>Quejas y sugerencias</h2>
+    <ul class="opts">
+      <li><button type="button" data-k="queja"><b>Queja</b><span>¿Hay algo que nos tengas que decir?</span></button></li>
+      <li><button type="button" data-k="sugerencia"><b>Sugerencia</b><span>Con tu ayuda podemos mejorar el curso.</span></button></li>
+    </ul>
+    <button class="go" type="button" id="feedBack1">Volver</button>
+  </div>
+  <div id="setFeedWrite" hidden>
+    <h2 id="feedTitle"></h2>
+    <textarea id="feedText" rows="6" maxlength="2000"></textarea>
+    <p class="msg" id="feedMsg"></p>
+    <div style="display:flex;gap:28px;align-items:center">
+      <button class="go" type="button" id="feedSend">Enviar</button>
+      <button class="go" type="button" id="feedBack2" style="border-color:transparent;color:var(--mute)">Volver</button>
+    </div>
+  </div>
   <div id="setGiftList" hidden>
     <h2>Entradas desbloqueadas</h2>
     <ul class="opts" id="giftList"></ul>
@@ -226,10 +266,10 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
   </div>
 </div>
 
-<script src="reto.js?v=5"></script>
-<script src="mazo-basico.js?v=5"></script>
-<script src="mazo-phrasal.js?v=5"></script>
-<script src="tarjetas.js?v=5"></script>
+<script src="reto.js?v=6"></script>
+<script src="mazo-basico.js?v=6"></script>
+<script src="mazo-phrasal.js?v=6"></script>
+<script src="tarjetas.js?v=6"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -240,6 +280,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=S||{ruta:null,hechos:0,ultimo:null,dia:null,tareas:[false,false,false]};
+S.log=S.log||{};
+const dnum=()=>{const n=new Date();return Math.floor((n-n.getTimezoneOffset()*60000)/864e5)};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* Estadísticas anónimas (GoatCounter) */
@@ -248,10 +290,13 @@ const ev=(path,title)=>{try{window.goatcounter&&goatcounter.count&&goatcounter.c
 /* Enlaces fijos */
 $("toChannel").href=R.canal;
 
-const screens=["s-start","s-level","s-day","s-done"];
+const screens=["s-start","s-level","s-day","s-done","s-prog"];
+let viewing=null; // día que se está repasando (modo solo lectura)
 function show(id){
   screens.forEach(s=>{const el=$(s);el.hidden=s!==id;el.classList.toggle("in",s===id)});
   $("openSet").hidden=!S.ruta;
+  const tl=$("topLeft"); tl.hidden=!S.ruta||id==="s-level";
+  tl.textContent=(id==="s-prog"||viewing)?"← Volver":"Progreso";
   $("bar").style.width=(S.ruta?S.hechos/90*100:0)+"%";
   window.scrollTo(0,0);
 }
@@ -265,11 +310,13 @@ const conT=(m,t)=>(m?m+" min":"")+(m&&t?" · ":"")+(t||"");
 const ytId=u=>{const m=(u||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null};
 const frase=d=>R.especiales[d]||R.frases[(d-1)%R.frases.length];
 
-function render(){
+function render(review){
+  viewing=review||null;
   if(!S.ruta) return show("s-start");
-  if(S.ultimo===today()||S.hechos>=90) return renderDone();
-  const d=S.hechos+1;
-  if(S.dia!==d){S.dia=d;S.tareas=[false,false,false];save()}
+  if(!review&&(S.ultimo===today()||S.hechos>=90)) return renderDone();
+  const d=review||S.hechos+1;
+  if(!review&&S.dia!==d){S.dia=d;S.tareas=[false,false,false];save()}
+  const done=review?[true,true,true]:S.tareas;
   const v=pick(R.videos[S.ruta],d), h=pick(R.historias[S.ruta],d), t=tramo(d);
   const tj=window.Tarjetas?Tarjetas.estado():{};
   const items=[
@@ -285,23 +332,25 @@ function render(){
   const ul=$("tasks"); ul.innerHTML="";
   items.forEach((it,i)=>{
     const li=document.createElement("li");
-    li.className="task"+(S.tareas[i]?" done":"");
+    li.className="task"+(done[i]?" done":"")+(review?" ro":"");
     li.innerHTML='<button type="button" class="chk" aria-label="Marcar como hecho"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-4.9"/></svg></button><button type="button" class="what"><b></b><span></span></button>';
     li.querySelector("b").textContent=it.b;
     li.querySelector("span").textContent=it.s;
-    if(it.anki){const a=document.createElement("button");a.type="button";a.className="open";a.textContent=it.l+" →";
+    if(it.anki&&review) li.appendChild(document.createElement("span"));
+    else if(it.anki){const a=document.createElement("button");a.type="button";a.className="open";a.textContent=it.l+" →";
       a.onclick=()=>Tarjetas.open({dia:d,minutos:it.anki,onComplete:()=>{if(!S.tareas[i])toggle()},onClose:()=>{if(!S.tareas.every(Boolean))render()}});li.appendChild(a)}
     else if(it.view){const a=document.createElement("button");a.type="button";a.className="open";a.textContent=it.l+" →";
-      a.onclick=()=>openViewer(it.view,()=>{if(!S.tareas[i])toggle()});li.appendChild(a)}
+      a.onclick=()=>openViewer(it.view,()=>{if(!review&&!S.tareas[i])toggle()});li.appendChild(a)}
     else if(it.url){const a=document.createElement("a");a.className="open";a.href=it.url;a.target="_blank";a.rel="noopener";a.textContent=it.l+" ↗";li.appendChild(a)}
     else li.appendChild(document.createElement("span"));
     const toggle=()=>{S.tareas[i]=!S.tareas[i];save();li.classList.toggle("done",S.tareas[i]);
       if(S.tareas.every(Boolean)) setTimeout(complete,450)};
-    li.querySelector(".chk").onclick=toggle; li.querySelector(".what").onclick=toggle;
+    if(!review){li.querySelector(".chk").onclick=toggle; li.querySelector(".what").onclick=toggle}
     ul.appendChild(li);
   });
   const help=$("dHelp");
-  if(d===1){help.hidden=false;help.innerHTML='El tiempo de las tarjetas se puede pausar.'}
+  if(review){help.hidden=true}
+  else if(d===1){help.hidden=false;help.innerHTML='El tiempo de las tarjetas se puede pausar.'}
   else if(d===t.desde&&t.nota){help.hidden=false;help.textContent=t.nota}
   else help.hidden=true;
   show("s-day");
@@ -309,12 +358,13 @@ function render(){
 
 function complete(){
   if(!S.tareas.every(Boolean)) return;
-  S.hechos=Math.min(90,S.hechos+1); S.ultimo=today(); S.dia=null; save();
+  S.hechos=Math.min(90,S.hechos+1); S.ultimo=today(); S.log[S.hechos]=dnum(); S.dia=null; save();
   ev("reto/dia-"+S.hechos,"Día "+S.hechos+" completado");
   renderDone();
 }
 
 function renderDone(){
+  viewing=null;
   const d=S.hechos;
   $("cTitle").textContent=d>=90?"Reto completado.":"Día "+d+" completado.";
   $("cQuote").textContent=d>=90?R.especiales[90]:"";
@@ -329,11 +379,65 @@ function renderDone(){
   show("s-done");
 }
 
+/* Progreso */
+function renderProg(){
+  viewing=null;
+  const hist=window.Tarjetas?Tarjetas.hist():{}, g=$("grid"); g.innerHTML="";
+  const cur=S.ultimo===today()?S.hechos:S.hechos+1;
+  for(let d=1;d<=90;d++){
+    if(d===31||d===61){const sp=document.createElement("span");sp.className="blk";g.appendChild(sp)}
+    const c=document.createElement("button"); c.type="button"; c.className="cell";
+    if(d<=S.hechos){
+      const n=S.log[d]!=null?(hist[S.log[d]]||0):30;
+      c.classList.add("on", n<20?"l1":n<45?"l2":n<80?"l3":"l4");
+      c.title="Día "+d; c.setAttribute("aria-label","Día "+d+", completado");
+      c.onclick=()=>render(d);
+    } else { c.disabled=true; c.setAttribute("aria-label","Día "+d) }
+    if(d===cur&&S.hechos<90) c.classList.add("now");
+    g.appendChild(c);
+  }
+  // racha: días seguidos completados hasta hoy/ayer
+  const days=new Set(Object.values(S.log).filter(x=>x!=null)); let r=0, t=dnum();
+  if(!days.has(t)) t--; while(days.has(t)){r++;t--}
+  const vistas=window.Tarjetas?Tarjetas.vistas():0;
+  $("stats").innerHTML='<div><b>'+S.hechos+'</b><span>días de 90</span></div><div><b>'+vistas+'</b><span>palabras</span></div><div><b>'+r+'</b><span>racha</span></div>';
+  show("s-prog");
+}
+$("topLeft").onclick=()=>{ if(viewing||!$("s-prog").hidden){ viewing?(S.ultimo===today()&&viewing===S.hechos?renderDone():renderProg()):render() } else renderProg() };
+$("seeDay").onclick=()=>render(S.hechos);
+
+/* Quejas y sugerencias */
+let feedKind="";
+$("setFeed").onclick=()=>panel("setFeedPick");
+$("feedBack1").onclick=()=>panel("setMain");
+$("feedBack2").onclick=()=>panel("setFeedPick");
+$("setFeedPick").querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{
+  feedKind=b.dataset.k; $("feedTitle").textContent=feedKind==="queja"?"¿Hay algo que nos tengas que decir?":"Con tu ayuda podemos mejorar el curso.";
+  $("feedText").value=""; $("feedMsg").textContent=""; panel("setFeedWrite"); setTimeout(()=>$("feedText").focus(),50);
+});
+$("feedSend").onclick=async()=>{
+  const txt=$("feedText").value.trim(), m=$("feedMsg");
+  if(txt.length<3){m.textContent="Escribe algo antes de enviar.";return}
+  const info="Día "+(S.hechos+(S.ultimo===today()?0:1))+" · nivel "+(S.ruta?R.rutas[S.ruta].nombre:"—");
+  const B=R.buzon||{};
+  if(B.formspree){
+    m.textContent="Enviando…";
+    try{
+      const r=await fetch(B.formspree,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({tipo:feedKind,mensaje:txt,info})});
+      if(!r.ok) throw 0;
+      m.textContent="Recibido. ¡Gracias!"; $("feedText").value=""; ev("reto/"+feedKind,"Buzón: "+feedKind);
+    }catch(e){m.textContent="No se ha podido enviar. Inténtalo más tarde."}
+  } else if(B.email){
+    location.href="mailto:"+B.email+"?subject="+encodeURIComponent("Reto 90 días · "+feedKind)+"&body="+encodeURIComponent(txt+"\n\n— "+info);
+    ev("reto/"+feedKind,"Buzón: "+feedKind);
+  } else m.textContent="El buzón aún no está activo.";
+};
+
 /* Visor */
 let onDone=null;
 function openViewer(v,done){
   const b=$("vBody"); b.innerHTML=""; onDone=done;
-  const h=document.createElement("h2"); h.textContent=v.story?v.story.t:v.t; b.appendChild(h);
+  const h=document.createElement("h2"); h.textContent=(v.story?v.story.t:v.t)||""; if(h.textContent) b.appendChild(h);
   if(v.video||v.lista){
     const f=document.createElement("div"); f.className="frame";
     f.innerHTML='<iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
@@ -362,7 +466,7 @@ $("levels").addEventListener("click",e=>{
 
 /* Ajustes */
 const sheet=$("sheet");
-const panel=id=>["setMain","setCode","setGiftList","setInstall"].forEach(p=>$(p).hidden=p!==id);
+const panel=id=>["setMain","setCode","setGiftList","setInstall","setFeedPick","setFeedWrite"].forEach(p=>$(p).hidden=p!==id);
 function openSettings(){
   $("setLevelNow").textContent="Ahora: "+(S.ruta?R.rutas[S.ruta].nombre:"—");
   const got=Object.keys(R.premios).filter(k=>S.hechos>=+k&&R.premios[k].codigo);

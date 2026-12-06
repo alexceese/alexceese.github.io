@@ -112,6 +112,7 @@ function previews(c){
 
 function answer(g){
   const c=S.q.shift(), today=DAY();
+  D.hist=D.hist||{}; D.hist[today]=(D.hist[today]||0)+1;
   let s=D.c[c.id];
   if(!s){s=D.c[c.id]={s:"learn",step:0,i:0,e:2.5,d:today};D.hoy.nuevas=(D.hoy.nuevas||0)+1}
   const again=(pos)=>{S.q.splice(Math.min(pos,S.q.length),0,c)};
@@ -228,5 +229,5 @@ addEventListener("keydown",e=>{
   else if(!S.shown&&e.key.toLowerCase()==="p"){const h=el.querySelector(".tj-hint");h&&h.click()}
 });
 
-window.Tarjetas={open, estado:()=>{load();return D.hoy.day===DAY()?D.hoy:{}}, reset:()=>{localStorage.removeItem(KEY)}};
+window.Tarjetas={open, hist:()=>{load();return D.hist||{}}, vistas:()=>{load();return Object.keys(D.c).length}, day:DAY, estado:()=>{load();return D.hoy.day===DAY()?D.hoy:{}}, reset:()=>{localStorage.removeItem(KEY)}};
 })();
