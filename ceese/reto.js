@@ -1,5 +1,5 @@
 /*
-  RETO DE 90 DÍAS · CEESE
+  RETO DE 30 DÍAS · CEESE
   ───────────────────────
   Todo lo que se puede cambiar del reto está aquí.
   Guarda el archivo y la web se actualiza sola.
@@ -22,10 +22,13 @@ function EJEMPLO(){ return {
 
 window.RETO = {
 
+  // Duración del reto en días. Para alargarlo (60, 90…), cambia el número y añade tramos abajo.
+  dias: 30,
+
   // Tu canal de YouTube (se usa cuando un día no tiene vídeo concreto)
   canal: "https://www.youtube.com/@ceeseinput",
 
-  // Tu blog (para los premios de los días 30, 60 y 90)
+  // Tu blog (para el premio del último día)
   blog: "https://alexceese.github.io/",
 
   // TARJETAS (el "Anki" de la web): palabras nuevas que entran cada día.
@@ -36,9 +39,9 @@ window.RETO = {
   anki: [
     { desde: 1,  minutos: 10 },
     { desde: 16, minutos: 15 },
-    { desde: 31, minutos: 20 },
-    { desde: 61, minutos: 25, extra: "con phrasal verbs",
-      nota: "Hoy empiezan los phrasal verbs: a partir de hoy, las tarjetas nuevas son phrasal verbs." },
+    // Si el reto se alarga, por ejemplo:
+    // { desde: 31, minutos: 20 },
+    // { desde: 61, minutos: 25, extra: "con phrasal verbs", nota: "Hoy empiezan los phrasal verbs: a partir de hoy, las tarjetas nuevas son phrasal verbs." },
   ],
 
   // Las tres rutas (el nivel que elige el alumno al empezar).
@@ -74,12 +77,10 @@ window.RETO = {
   //  - email: tu dirección (se abre la app de correo del alumno con el mensaje escrito)
   buzon: { formspree: "", email: "" },
 
-  // Premios: al completar estos días se muestra un código para abrir una entrada de tu blog.
+  // Premio: al completar el último día se muestra un código para abrir una entrada de tu blog.
   // id = el id de la entrada en entradas.js ; codigo = su código de 4 caracteres
   premios: {
     30: { id: "", codigo: "" },
-    60: { id: "", codigo: "" },
-    90: { id: "", codigo: "" },
   },
 
   // La frase que se ve cada día. Los días especiales tienen la suya;
@@ -89,13 +90,10 @@ window.RETO = {
     2:  "Volver también cuenta.",
     7:  "Una semana.",
     14: "Dos semanas.",
-    30: "Ya es un hábito.",
-    31: "Segundo bloque.",
-    45: "Mitad del camino.",
-    60: "Sesenta días.",
-    61: "Último bloque.",
-    89: "Mañana es el último día.",
-    90: "Lo has hecho.",
+    15: "Mitad del camino.",
+    21: "Tres semanas.",
+    29: "Mañana es el último día.",
+    30: "Lo has hecho.",
   },
   frases: [
     "Basta con volver mañana.",
