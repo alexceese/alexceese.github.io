@@ -319,5 +319,15 @@ btn.addEventListener("click",async()=>{
 cycle();
 }
 </script>
+<!-- GoatCounter: estadísticas de visitas (gratis, sin cookies) -->
+<script data-goatcounter="https://alexceese.goatcounter.com/count"
+        data-goatcounter-settings='{"allow_frag": true}'
+        async src="//gc.zgo.at/count.js"></script>
+<script>
+addEventListener("hashchange",()=>{
+  if(window.goatcounter&&window.goatcounter.count)
+    window.goatcounter.count({path:location.pathname+location.search+location.hash});
+});
+</script>
 </body>
 </html>
