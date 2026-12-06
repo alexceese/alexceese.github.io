@@ -10,12 +10,18 @@ function PRUEBA_VIDEO(){ return { t: "", lista: "UUths2sYQGs7flvqvYYskDKQ", dur:
 function EJEMPLO(){ return {
   t: "Jake wants coffee",
   texto: [
-    "It is Monday morning. Jake is tired. He wants a coffee.",
-    "He goes to a small coffee shop. Anna works there.",
-    "\"Hello! What do you want?\" Anna asks.",
-    "\"A big coffee, please,\" Jake says. \"Very big.\"",
-    "Anna smiles. She makes a very big coffee. It is too big! Jake needs two hands.",
-    "\"Thank you,\" Jake says. Now he is happy. Now it is a good Monday.",
+    ["It is morning. Jake is very tired.", "Es por la mañana. Jake está muy cansado."],
+    ["He wants a coffee.", "Quiere un café."],
+    ["He sees a small shop near the house.", "Ve una tienda pequeña cerca de la casa."],
+    ["Anna works there.", "Anna trabaja allí."],
+    ["\"Hello, Jake! How are you?\"", "\"¡Hola, Jake! ¿Cómo estás?\""],
+    ["\"I am very tired,\" Jake says.", "\"Estoy muy cansado\", dice Jake."],
+    ["\"A coffee, please. A big coffee.\"", "\"Un café, por favor. Un café grande.\""],
+    ["Anna makes a very big coffee.", "Anna prepara un café muy grande."],
+    ["It is too big!", "¡Es demasiado grande!"],
+    ["Jake drinks the coffee. Now he is happy.", "Jake se bebe el café. Ahora está contento."],
+    ["\"Thank you, Anna!\"", "\"¡Gracias, Anna!\""],
+    ["\"It is a good day,\" Anna says.", "\"Es un buen día\", dice Anna."],
   ],
   audio: "",
 };}
@@ -45,10 +51,12 @@ window.RETO = {
   ],
 
   // Las tres rutas (el nivel que elige el alumno al empezar).
+  // mazos = de dónde salen las tarjetas nuevas, en orden. "basico:50" = el básico desde la tarjeta 51.
+  // nuevas = tarjetas nuevas al día.
   rutas: {
-    cero:    { nombre: "Desde cero" },
-    base:    { nombre: "Base" },
-    soltura: { nombre: "Soltura" },
+    cero:    { nombre: "Desde cero", mazos: ["basico", "phrasal"],          nuevas: 10 },
+    base:    { nombre: "Base",       mazos: ["basico:50", "phrasal"],       nuevas: 10 },
+    soltura: { nombre: "Soltura",    mazos: ["phrasal", "intermedio"],      nuevas: 12 },
   },
 
   // VÍDEOS por ruta, en orden: el día 1 usa el primero, el 2 el segundo…
@@ -63,7 +71,8 @@ window.RETO = {
   },
 
   // MINIHISTORIAS por ruta, igual que los vídeos. Se leen DENTRO de la web.
-  // Formato: { t: "Título", texto: ["Párrafo 1", "Párrafo 2"], audio: "" (opcional, enlace a un .mp3) }
+  // Formato: { t: "Título", texto: [ ["Frase en inglés.", "Su traducción."], ... ], audio: "" (opcional, .mp3) }
+  // Cada línea es UNA frase: así se puede leer frase a frase y ver su traducción.
   // El tiempo de lectura se calcula solo (múltiplos de 2). Si quieres fijarlo, añade  min: 4
   // La de ejemplo es solo para ver cómo queda: cámbiala por las tuyas.
   historias: {
@@ -75,7 +84,7 @@ window.RETO = {
   // BUZÓN de quejas y sugerencias. Rellena UNA de las dos opciones:
   //  - formspree: el enlace de tu formulario de formspree.io (los mensajes te llegan al email sin mostrarlo)
   //  - email: tu dirección (se abre la app de correo del alumno con el mensaje escrito)
-  buzon: { formspree: "", email: "" },
+  buzon: { formspree: "https://formspree.io/f/mrpkgylw", email: "" },
 
   // Premio: al completar el último día se muestra un código para abrir una entrada de tu blog.
   // id = el id de la entrada en entradas.js ; codigo = su código de 4 caracteres

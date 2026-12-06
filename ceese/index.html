@@ -118,6 +118,25 @@ textarea:focus{border-color:var(--mute)}
 .vbody p.st{font-size:clamp(19px,2.1vw,22px);line-height:1.75;margin:0 0 1.1em}
 .vbody audio{width:100%;margin:0 0 30px}
 .vend{padding-top:16px}
+.vend[hidden]{display:none}
+.vtop{display:flex;justify-content:space-between;align-items:center}
+/* Minihistoria frase a frase */
+.sr{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(8px,4vh,40px)}
+.sr-n{font-size:13px;font-weight:300;color:var(--mute);letter-spacing:.03em;margin:0 0 clamp(28px,6vh,56px)}
+.sr-en{font-size:clamp(24px,4.4vw,32px);font-weight:400;line-height:1.35;letter-spacing:-.01em;margin:0;min-height:4.1em;display:flex;align-items:flex-end;justify-content:center;text-wrap:balance}
+.sr-say{margin-top:20px;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--mute)}
+.sr-say:hover{color:var(--ink);border-color:var(--mute)}
+.sr-say svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.3}
+.sr-slot{display:grid;place-items:start center;margin-top:22px;min-height:5.5em;width:100%}
+.sr-slot>*{grid-area:1/1}
+.sr-tbtn{font-size:14px;font-weight:300;color:var(--mute);padding:10px;border-bottom:1px solid var(--rule)}
+.sr-tbtn:hover{color:var(--ink)}
+.sr-es{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(20px,2.6vw,24px);line-height:1.4;margin:0;color:var(--mute);text-wrap:balance}
+.off{visibility:hidden}
+.sr-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;margin:clamp(20px,5vh,48px) auto 0;width:100%}
+.sr-nav button{height:56px;border:1px solid var(--rule);font-size:15px;letter-spacing:.02em}
+.sr-nav button:last-child{border-color:var(--ink)}
+.sr-nav button:disabled{opacity:.35;cursor:default}
 /* Ajustes */
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column;justify-content:center;padding:88px clamp(22px,6vw,72px) 60px;overflow-y:auto}
 .sheet>div{width:100%;max-width:576px;margin:0 auto}
@@ -144,7 +163,7 @@ textarea:focus{border-color:var(--mute)}
 
 <!-- 1 · Portada -->
 <section class="screen center" id="s-start" hidden>
-  <h1 class="rtitle">RETO 30 DÍAS</h1>
+  <h1 class="rtitle">30 días de inglés.</h1>
   <p class="quote">Un poco cada día.</p>
   <button class="go" type="button" id="begin">Empezar</button>
   <p class="small">Sin registro. Tu progreso se guarda en este dispositivo.</p>
@@ -171,7 +190,7 @@ textarea:focus{border-color:var(--mute)}
 
 <!-- 3 · Inicio: cuadrícula del reto -->
 <section class="screen center" id="s-home" hidden>
-  <h1 class="rtitle">RETO 30 DÍAS</h1>
+  <h1 class="rtitle">30 días de inglés.</h1>
   <div class="grid" id="grid" aria-label="Días del reto"></div>
   <div class="stats" id="stats"></div>
   <p class="hnote" id="hNote" hidden></p>
@@ -191,9 +210,9 @@ textarea:focus{border-color:var(--mute)}
 
 <!-- Visor: vídeo o minihistoria dentro de la web -->
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true">
-  <div class="vtop"><button type="button" id="vClose">← Volver</button></div>
+  <div class="vtop"><button type="button" id="vClose">← Volver</button><button type="button" id="vMode" hidden></button></div>
   <div class="vbody" id="vBody"></div>
-  <div class="vend"><button class="go" type="button" id="vDone">Hecho</button></div>
+  <div class="vend" id="vend"><button class="go" type="button" id="vDone">Hecho</button></div>
 </div>
 
 <!-- Ajustes -->
@@ -263,10 +282,11 @@ textarea:focus{border-color:var(--mute)}
   </div>
 </div>
 
-<script src="reto.js?v=7"></script>
-<script src="mazo-basico.js?v=7"></script>
-<script src="mazo-phrasal.js?v=7"></script>
-<script src="tarjetas.js?v=7"></script>
+<script src="reto.js?v=8"></script>
+<script src="mazo-basico.js?v=8"></script>
+<script src="mazo-phrasal.js?v=8"></script>
+<script src="mazo-intermedio.js?v=8"></script>
+<script src="tarjetas.js?v=8"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -288,7 +308,7 @@ const ev=(path,title)=>{try{window.goatcounter&&goatcounter.count&&goatcounter.c
 $("toChannel").href=R.canal;
 
 const N=R.dias||30;
-document.querySelectorAll(".rtitle").forEach(e=>e.textContent="RETO "+N+" DÍAS"); $("dOf").textContent="de "+N;
+document.querySelectorAll(".rtitle").forEach(e=>e.textContent=N+" días de inglés."); $("dOf").textContent="de "+N;
 const screens=["s-start","s-level","s-day","s-home"];
 let viewing=null, pending=false; // viewing: día abierto en modo repaso
 function show(id){
@@ -303,7 +323,8 @@ const pick=(list,d)=>list&&list.length?list[(d-1)%list.length]:null;
 const tramo=d=>R.anki.filter(t=>d>=t.desde).pop();
 const par=m=>Math.max(2,Math.ceil(m/2)*2);
 const durMin=d=>{if(!d)return 0;const p=String(d).split(":").map(Number);const sec=p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]*60;return par(Math.ceil(sec/60))};
-const readMin=h=>h.min||par(h.texto.join(" ").split(/\s+/).length/60);
+const enTxt=x=>Array.isArray(x)?x[0]:x;
+const readMin=h=>h.min||par(h.texto.map(enTxt).join(" ").split(/\s+/).length/60);
 const conT=(m,t)=>(m?m+" min":"")+(m&&t?" · ":"")+(t||"");
 const ytId=u=>{const m=(u||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null};
 const frase=d=>R.especiales[d]||R.frases[(d-1)%R.frases.length];
@@ -371,7 +392,7 @@ function openDay(d,review){
       if(S.tareas.every(Boolean)) complete() };
     let act=null;
     if(it.anki&&!review){act=document.createElement("button");act.type="button";act.textContent=it.l+" →";
-      act.onclick=()=>Tarjetas.open({dia:d,minutos:it.anki,onComplete:mark,onClose:()=>{ if(pending){pending=false;home()} else if(!viewing&&S.ultimo!==today()) openDay(d,false) }})}
+      act.onclick=()=>Tarjetas.open({ruta:S.ruta,minutos:it.anki,onComplete:mark,onClose:()=>{ if(pending){pending=false;home()} else if(!viewing&&S.ultimo!==today()) openDay(d,false) }})}
     else if(it.view){act=document.createElement("button");act.type="button";act.textContent=it.l+" →";
       act.onclick=()=>{openViewer(it.view);mark()}}
     else if(it.url){act=document.createElement("a");act.href=it.url;act.target="_blank";act.rel="noopener";act.textContent=it.l+" ↗";
@@ -428,20 +449,57 @@ $("feedSend").onclick=async()=>{
 let onDone=null;
 function openViewer(v,done){
   const b=$("vBody"); b.innerHTML=""; onDone=done;
-  const h=document.createElement("h2"); h.textContent=(v.story?v.story.t:v.t)||""; if(h.textContent) b.appendChild(h);
+  const h=document.createElement("h2"); h.textContent=v.story?"":(v.t||""); if(h.textContent) b.appendChild(h);
   if(v.video||v.lista){
     const f=document.createElement("div"); f.className="frame";
     f.innerHTML='<iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
     f.firstChild.src="https://www.youtube-nocookie.com/embed/"+(v.video?v.video+"?":"videoseries?list="+encodeURIComponent(v.lista)+"&")+"rel=0&modestbranding=1&playsinline=1";
     b.appendChild(f);
-  } else {
-    if(v.story.audio){const a=document.createElement("audio");a.controls=true;a.preload="none";a.src=v.story.audio;b.appendChild(a)}
-    v.story.texto.forEach(t=>{const p=document.createElement("p");p.className="st";p.textContent=t;b.appendChild(p)});
-  }
+  } else { story=v.story; idx=0; drawStory(); }
+  $("vMode").hidden=!v.story; $("vend").hidden=!!v.story;
   $("viewer").hidden=false; $("viewer").scrollTop=0;
   ev(v.story?"reto/historia":"reto/video",v.story?"Historia abierta":"Vídeo abierto");
 }
-const closeViewer=()=>{$("viewer").hidden=true;$("vBody").innerHTML="";if(pending){pending=false;home()}};
+/* Minihistoria: frase a frase (con su traducción) o texto completo */
+let story=null, idx=0, modo="frase";
+try{modo=localStorage.getItem("ceese-modo")||"frase"}catch(e){}
+const SAY='<svg viewBox="0 0 24 24"><path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M17.8 7.3a6.6 6.6 0 0 1 0 9.4"/></svg>';
+const speak=t=>{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;
+  const vs=speechSynthesis.getVoices(), vo=vs.find(x=>/en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(vo)u.voice=vo;speechSynthesis.speak(u)};
+function drawStory(){
+  const b=$("vBody"), T=story.texto, n=T.length;
+  $("vMode").textContent=modo==="frase"?"Texto completo":"Frase a frase";
+  b.innerHTML="";
+  if(modo==="todo"){
+    const h=document.createElement("h2"); h.textContent=story.t||""; if(h.textContent) b.appendChild(h);
+    if(story.audio){const a=document.createElement("audio");a.controls=true;a.preload="none";a.src=story.audio;b.appendChild(a)}
+    const p=document.createElement("p"); p.className="st"; p.textContent=T.map(enTxt).join(" "); b.appendChild(p);
+    const nav=document.createElement("div"); nav.className="sr-nav"; nav.style.gridTemplateColumns="1fr";
+    nav.innerHTML='<button type="button">Hecho</button>'; nav.firstChild.onclick=closeViewer; b.appendChild(nav);
+    return;
+  }
+  const [en,es]=Array.isArray(T[idx])?T[idx]:[T[idx],""];
+  b.innerHTML='<div class="sr"><p class="sr-n"></p><p class="sr-en"></p><button type="button" class="sr-say" aria-label="Escuchar">'+SAY+'</button>'+
+    '<div class="sr-slot">'+(es?'<button type="button" class="sr-tbtn">Ver traducción</button><p class="sr-es off"></p>':'')+'</div></div>'+
+    '<div class="sr-nav"><button type="button" class="sr-prev">← Anterior</button><button type="button" class="sr-next"></button></div>';
+  b.querySelector(".sr-n").textContent=(story.t?story.t+" · ":"")+(idx+1)+" / "+n;
+  b.querySelector(".sr-en").textContent=en;
+  b.querySelector(".sr-say").onclick=()=>speak(en);
+  if(es){const tb=b.querySelector(".sr-tbtn"), te=b.querySelector(".sr-es"); te.textContent=es;
+    tb.onclick=()=>{tb.classList.add("off");tb.disabled=true;te.classList.remove("off")}}
+  const pv=b.querySelector(".sr-prev"), nx=b.querySelector(".sr-next");
+  pv.disabled=idx===0; pv.onclick=()=>{if(idx>0){idx--;drawStory()}};
+  nx.textContent=idx<n-1?"Siguiente →":"Hecho";
+  nx.onclick=()=>{if(idx<n-1){idx++;drawStory()}else closeViewer()};
+}
+$("vMode").onclick=()=>{modo=modo==="frase"?"todo":"frase";try{localStorage.setItem("ceese-modo",modo)}catch(e){};drawStory();$("viewer").scrollTop=0};
+addEventListener("keydown",e=>{
+  if($("viewer").hidden||!story||modo!=="frase") return;
+  if(e.key==="ArrowRight"){const x=document.querySelector(".sr-next");x&&x.click()}
+  else if(e.key==="ArrowLeft"){const x=document.querySelector(".sr-prev");x&&!x.disabled&&x.click()}
+  else if(e.key===" "){e.preventDefault();const x=document.querySelector(".sr-tbtn");x&&x.click()}
+});
+const closeViewer=()=>{$("viewer").hidden=true;$("vBody").innerHTML="";story=null;if("speechSynthesis" in window)speechSynthesis.cancel();if(pending){pending=false;home()}};
 $("vClose").onclick=closeViewer;
 $("vDone").onclick=closeViewer;
 

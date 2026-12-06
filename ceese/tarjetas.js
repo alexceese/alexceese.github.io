@@ -7,12 +7,18 @@
 */
 (()=>{
 const KEY="ceese-tarjetas";
-const NUEVAS_DIA=()=> (window.RETO&&window.RETO.nuevasDia)||10;
+const NUEVAS_DIA=ruta=>{const R=window.RETO||{};return (R.rutas&&R.rutas[ruta]&&R.rutas[ruta].nuevas)||R.nuevasDia||10};
 const DAY=()=>{const n=new Date();return Math.floor((n-n.getTimezoneOffset()*60000)/864e5)};
 
 /* Mazos → tarjetas con id estable */
 const deck=(arr,p)=>(arr||[]).map((c,i)=>({id:p+i,en:c[0],es:c[1],ej:c[2]||"",ejEs:c[3]||""}));
-const BAS=()=>deck(window.MAZO_BASICO,"b"), PHR=()=>deck(window.MAZO_PHRASAL,"p");
+const MAZOS={basico:()=>deck(window.MAZO_BASICO,"b"), phrasal:()=>deck(window.MAZO_PHRASAL,"p"), intermedio:()=>deck(window.MAZO_INTERMEDIO,"i")};
+const ALL=()=>Object.values(MAZOS).flatMap(f=>f());
+// Orden de las tarjetas nuevas según el nivel: ["basico:45","phrasal"] = básico desde la 46ª, luego phrasal verbs
+const SECUENCIA=ruta=>{
+  const r=(window.RETO&&window.RETO.rutas&&window.RETO.rutas[ruta])||{};
+  return (r.mazos||["basico","phrasal"]).flatMap(m=>{const [n,desde]=m.split(":");return (MAZOS[n]?MAZOS[n]():[]).slice(+desde||0)});
+};
 
 let D; const load=()=>{try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){} D=D||{c:{},hoy:{}}; if(!D.c)D.c={}; if(!D.hoy)D.hoy={}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
@@ -86,12 +92,12 @@ let S=null, tick=null;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const ivlTxt=d=>d<1?"<10 min":d<30?Math.round(d)+" d":Math.round(d/30)+" m";
 
-function buildQueue(dia){
-  const today=DAY(), all=BAS().concat(PHR()), byId={};all.forEach(c=>byId[c.id]=c);
+function buildQueue(ruta){
+  const today=DAY(), all=ALL(), byId={};all.forEach(c=>byId[c.id]=c);
   const due=Object.keys(D.c).filter(id=>byId[id]&&D.c[id].d<=today).map(id=>byId[id]);
   due.sort(()=>Math.random()-.5);
-  const pool=dia>=61?PHR():BAS();
-  const left=Math.max(0,NUEVAS_DIA()-(D.hoy.nuevas||0));
+  const pool=SECUENCIA(ruta);
+  const left=Math.max(0,NUEVAS_DIA(ruta)-(D.hoy.nuevas||0));
   const fresh=pool.filter(c=>!D.c[c.id]).slice(0,left);
   // Mezcla: una nueva cada pocos repasos
   const q=[];let i=0,j=0;
@@ -200,13 +206,13 @@ function close(){
   el.hidden=true; el.innerHTML=""; const c=S&&S.onClose; S=null; c&&c();
 }
 
-function open({dia,minutos,onComplete,onClose}){
+function open({ruta,minutos,onComplete,onClose}){
   load();
   const today=DAY();
   if(D.hoy.day!==today) D.hoy={day:today,nuevas:0,rest:minutos*60,done:false};
   if(D.hoy.rest==null) D.hoy.rest=minutos*60;
   save();
-  S={q:buildQueue(dia),rest:D.hoy.rest,paused:false,ended:false,last:Date.now(),onComplete,onClose};
+  S={q:buildQueue(ruta),rest:D.hoy.rest,paused:false,ended:false,last:Date.now(),onComplete,onClose};
   el.innerHTML='<div class="tj-top"><button type="button" class="tj-x">← Salir</button><div class="tj-clock"><span class="tj-time"></span><button type="button" class="tj-pp" aria-label="Pausar">'+I.pause+'</button></div></div>'+
     '<p class="tj-count"></p><div class="tj-card"></div><div class="tj-pause" hidden><p>En pausa</p><span>Pulsa ▶ para seguir</span></div><div class="tj-foot"></div>';
   el.querySelector(".tj-x").onclick=close;
