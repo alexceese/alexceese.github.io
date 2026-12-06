@@ -1,5 +1,5 @@
 // Permite instalar la web como app y abrirla aunque falle la conexión.
-const C="reto90-v4", FILES=["./","index.html","reto.js","tarjetas.js","mazo-basico.js","mazo-phrasal.js","manifest.webmanifest","icon-192.png","icon-512.png"];
+const C="reto90-v5", FILES=["./","index.html","reto.js","tarjetas.js","mazo-basico.js","mazo-phrasal.js","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 // Primero la red (para ver siempre lo último), y si no hay conexión, lo guardado.

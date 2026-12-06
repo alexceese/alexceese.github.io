@@ -5,7 +5,7 @@
   Guarda el archivo y la web se actualiza sola.
 */
 
-function PRUEBA_VIDEO(){ return { t: "Prueba · vídeos del canal", lista: "UUths2sYQGs7flvqvYYskDKQ" }; }
+function PRUEBA_VIDEO(){ return { t: "Prueba · vídeos del canal", lista: "UUths2sYQGs7flvqvYYskDKQ", dur: "9:30" }; }
 
 function EJEMPLO(){ return {
   t: "Ejemplo · Jake wants coffee",
@@ -50,7 +50,8 @@ window.RETO = {
 
   // VÍDEOS por ruta, en orden: el día 1 usa el primero, el 2 el segundo…
   // Si se acaban, vuelven a empezar. Si la lista está vacía, se enlaza al canal.
-  // Se ven DENTRO de la web. Formato: { t: "Título", yt: "https://youtu.be/XXXXXXXXXXX" }
+  // Se ven DENTRO de la web. Formato: { t: "Título", yt: "https://youtu.be/XXXXXXXXXXX", dur: "7:10" }
+  // "dur" es lo que dura el vídeo: en la web sale redondeado hacia arriba a múltiplos de 2 (7:10 → 8 min).
   // El de prueba enseña la lista de subidas de tu canal: cámbialo por los tuyos.
   videos: {
     cero:    [PRUEBA_VIDEO()],
@@ -60,6 +61,7 @@ window.RETO = {
 
   // MINIHISTORIAS por ruta, igual que los vídeos. Se leen DENTRO de la web.
   // Formato: { t: "Título", texto: ["Párrafo 1", "Párrafo 2"], audio: "" (opcional, enlace a un .mp3) }
+  // El tiempo de lectura se calcula solo (múltiplos de 2). Si quieres fijarlo, añade  min: 4
   // La de ejemplo es solo para ver cómo queda: cámbiala por las tuyas.
   historias: {
     cero:    [EJEMPLO()],
@@ -78,33 +80,29 @@ window.RETO = {
   // La frase que se ve cada día. Los días especiales tienen la suya;
   // el resto va rotando por la lista "frases".
   especiales: {
-    1:  "Hoy solo empiezas. Con eso basta.",
-    2:  "Volver el segundo día es más difícil que empezar. Ya estás aquí.",
-    7:  "Una semana. Ya no es casualidad.",
-    14: "Dos semanas. Tu oído ya no es el mismo, aunque no lo notes.",
-    30: "Treinta días. Esto ya es un hábito.",
-    31: "Empieza el segundo bloque. Un poco más cada día.",
-    45: "Mitad del camino. Mira cuánto has entendido hoy.",
-    60: "Sesenta días. Muy poca gente llega hasta aquí.",
-    61: "Último bloque. Ahora se trata de soltarse.",
+    1:  "Hoy solo empiezas.",
+    2:  "Volver también cuenta.",
+    7:  "Una semana.",
+    14: "Dos semanas.",
+    30: "Ya es un hábito.",
+    31: "Segundo bloque.",
+    45: "Mitad del camino.",
+    60: "Sesenta días.",
+    61: "Último bloque.",
     89: "Mañana es el último día.",
-    90: "Noventa días. Lo has hecho.",
+    90: "Lo has hecho.",
   },
   frases: [
-    "No necesitas entenderlo todo. Necesitas volver mañana.",
-    "Escucha aunque no entiendas. El oído aprende antes que tú.",
-    "Diez minutos hoy valen más que dos horas el domingo.",
+    "Basta con volver mañana.",
+    "El oído aprende antes que tú.",
+    "Poco, pero cada día.",
     "Equivocarse también es practicar.",
-    "Si una palabra se te resiste, déjala. Volverá.",
-    "Lo importante no es la velocidad. Es no parar.",
+    "Sin prisa, sin parar.",
     "Hoy toca poco. Hazlo bien.",
-    "Cada historia que entiendes es una victoria pequeña.",
-    "El inglés no se estudia. Se escucha, se lee y se repite.",
-    "Si hoy estás cansado, haz lo mínimo. Pero hazlo.",
-    "Lee en voz alta una frase. Solo una.",
-    "Repite en voz alta lo que oigas. Nadie te escucha.",
-    "Cuanto más fácil, mejor. Así se aprende de verdad.",
-    "Hoy fíjate en una palabra que ya conocías.",
-    "Un día más es un día más. No hay atajos.",
+    "Escucha aunque no lo entiendas todo.",
+    "Si estás cansado, haz lo mínimo.",
+    "Repite en voz alta.",
+    "Cuanto más fácil, mejor.",
+    "Un día más.",
   ],
 };

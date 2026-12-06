@@ -214,7 +214,8 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
       <p><span class="n">2</span><span>Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.</span></p>
     </div>
     <div id="instPC" class="steps" hidden>
-      <p style="display:block">Esto funciona mejor desde el móvil. Abre esta página en tu teléfono y vuelve aquí.</p>
+      <p style="display:block">En <b>Chrome</b> o <b>Edge</b>: pulsa el icono de instalar <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 8v6M9 11.5l3 3 3-3"/></svg> en la barra de direcciones, arriba a la derecha.</p>
+      <p style="display:block">En <b>Safari</b> (Mac): menú <b>Archivo → Añadir al Dock</b>.</p>
     </div>
     <button class="go" type="button" id="instBack">Volver</button>
   </div>
@@ -225,10 +226,10 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
   </div>
 </div>
 
-<script src="reto.js?v=4"></script>
-<script src="mazo-basico.js?v=4"></script>
-<script src="mazo-phrasal.js?v=4"></script>
-<script src="tarjetas.js?v=4"></script>
+<script src="reto.js?v=5"></script>
+<script src="mazo-basico.js?v=5"></script>
+<script src="mazo-phrasal.js?v=5"></script>
+<script src="tarjetas.js?v=5"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -257,6 +258,10 @@ function show(id){
 
 const pick=(list,d)=>list&&list.length?list[(d-1)%list.length]:null;
 const tramo=d=>R.anki.filter(t=>d>=t.desde).pop();
+const par=m=>Math.max(2,Math.ceil(m/2)*2);
+const durMin=d=>{if(!d)return 0;const p=String(d).split(":").map(Number);const sec=p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]*60;return par(Math.ceil(sec/60))};
+const readMin=h=>h.min||par(h.texto.join(" ").split(/\s+/).length/60);
+const conT=(m,t)=>(m?m+" min":"")+(m&&t?" · ":"")+(t||"");
 const ytId=u=>{const m=(u||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null};
 const frase=d=>R.especiales[d]||R.frases[(d-1)%R.frases.length];
 
@@ -268,12 +273,12 @@ function render(){
   const v=pick(R.videos[S.ruta],d), h=pick(R.historias[S.ruta],d), t=tramo(d);
   const tj=window.Tarjetas?Tarjetas.estado():{};
   const items=[
-    {b:"Tarjetas", s:t.minutos+" minutos"+(t.extra?" · "+t.extra:""), anki:t.minutos,
+    {b:"Tarjetas", s:conT(t.minutos,t.extra), anki:t.minutos,
      l:tj.done?"Repasar":tj.rest!=null&&tj.rest<t.minutos*60?"Seguir":"Empezar"},
-    v&&(ytId(v.yt)||v.lista)?{b:"Escuchar", s:v.t, view:{video:ytId(v.yt),lista:v.lista,t:v.t}, l:"Ver"}
-       :{b:"Escuchar", s:"Un vídeo de tu nivel en el canal", url:R.canal, l:"Canal"},
-    h&&h.texto?{b:"Leer", s:h.t, view:{story:h}, l:"Leer"}
-       :{b:"Leer", s:"La minihistoria del día", url:h&&h.url||"", l:"Leer"},
+    v&&(ytId(v.yt)||v.lista)?{b:"Escuchar", s:conT(durMin(v.dur),v.t), view:{video:ytId(v.yt),lista:v.lista,t:v.t}, l:"Ver"}
+       :{b:"Escuchar", s:"Un vídeo del canal", url:R.canal, l:"Canal"},
+    h&&h.texto?{b:"Leer", s:conT(readMin(h),h.t), view:{story:h}, l:"Leer"}
+       :{b:"Leer", s:"Minihistoria", url:h&&h.url||"", l:"Leer"},
   ];
   $("dNum").textContent="Día "+d;
   $("dQuote").textContent=frase(d);
@@ -296,7 +301,7 @@ function render(){
     ul.appendChild(li);
   });
   const help=$("dHelp");
-  if(d===1){help.hidden=false;help.innerHTML='Las tarjetas están aquí mismo: pulsa <b>Empezar</b> y el tiempo corre solo. Puedes pausarlo cuando quieras.'}
+  if(d===1){help.hidden=false;help.innerHTML='El tiempo de las tarjetas se puede pausar.'}
   else if(d===t.desde&&t.nota){help.hidden=false;help.textContent=t.nota}
   else help.hidden=true;
   show("s-day");
@@ -312,8 +317,9 @@ function complete(){
 function renderDone(){
   const d=S.hechos;
   $("cTitle").textContent=d>=90?"Reto completado.":"Día "+d+" completado.";
-  $("cQuote").textContent=d>=90?R.especiales[90]:"Bien hecho. Lo difícil era hacerlo hoy.";
-  $("cNext").textContent=d>=90?"Grábate un minuto hablando en inglés y compáralo con el primer día.":"Vuelve mañana para el día "+(d+1)+".";
+  $("cQuote").textContent=d>=90?R.especiales[90]:"";
+  $("cQuote").hidden=d<90;
+  $("cNext").textContent=d>=90?"":"Vuelve mañana.";
   const p=R.premios[d], g=$("gift");
   if(p&&p.codigo){
     g.hidden=false;
@@ -410,7 +416,7 @@ let deferred=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;refreshInstall()});
 addEventListener("appinstalled",()=>{deferred=null;ev("reto/instalada","App añadida a inicio");refreshInstall()});
 function refreshInstall(){
-  const can=!standalone&&(isIOS||isAndroid||deferred);
+  const can=!standalone;
   document.querySelectorAll(".installBtn").forEach(b=>b.hidden=!can);
 }
 document.querySelectorAll(".installBtn").forEach(b=>b.onclick=async()=>{

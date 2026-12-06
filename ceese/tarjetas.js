@@ -36,16 +36,20 @@ const css=`
 .tj-say{margin-top:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--mute)}
 .tj-say:hover{color:var(--ink);border-color:var(--mute)}
 .tj-say svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.3}
-.tj-hint{margin-top:22px;font-size:14px;font-weight:300;color:var(--mute);padding:10px;border-bottom:1px solid var(--rule)}
+.tj-slot{display:grid;place-items:center;margin-top:22px;min-height:64px;width:100%}
+.tj-slot>*{grid-area:1/1}
+.tj-hint{font-size:14px;font-weight:300;color:var(--mute);padding:10px;border-bottom:1px solid var(--rule)}
 .tj-hint:hover{color:var(--ink)}
-.tj-ej{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(20px,2.4vw,24px);margin:20px 0 0;line-height:1.4}
-.tj-back{margin-top:30px;padding-top:26px;border-top:1px solid var(--rule);width:100%}
+.tj-ej{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(20px,2.4vw,24px);margin:0;line-height:1.4}
+.tj-off{visibility:hidden}
+.tj-back{margin-top:22px;padding-top:24px;border-top:1px solid var(--rule);width:100%}
 .tj-es{font-size:clamp(22px,3vw,28px);font-weight:500;margin:0;letter-spacing:-.01em}
 .tj-tr{font-size:15px;font-weight:300;color:var(--mute);margin:10px 0 0}
 .tj-foot{max-width:620px;width:100%;margin:0 auto}
-.tj-show{width:100%;padding:17px;border:1px solid var(--ink);font-size:15px;letter-spacing:.03em}
-.tj-ans{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tj-ans button{padding:12px 4px;border:1px solid var(--rule);font-size:14px;line-height:1.3;transition:border-color .2s}
+.tj-foot{height:58px}
+.tj-show{width:100%;height:58px;border:1px solid var(--ink);font-size:15px;letter-spacing:.03em}
+.tj-ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tj-ans button{height:58px;padding:0 4px;border:1px solid var(--rule);font-size:14px;line-height:1.3;transition:border-color .2s}
 .tj-ans button:hover{border-color:var(--ink)}
 .tj-ans small{display:block;font-size:11.5px;font-weight:300;color:var(--mute)}
 .tj-ans .g{border-color:var(--ink)}
@@ -102,8 +106,8 @@ function counts(){
 
 function previews(c){
   const s=D.c[c.id];
-  if(!s||s.s!=="rev") return ["<1 min","<10 min",s&&s.step?"1 d":"<10 min","4 d"];
-  const e=s.e,i=s.i;return ["<10 min",ivlTxt(Math.max(i+1,i*1.2)),ivlTxt(Math.max(i+1,i*e)),ivlTxt(Math.max(i+2,i*e*1.3))];
+  if(!s||s.s!=="rev") return ["<1 min","<10 min",s&&s.step?"1 d":"<10 min"];
+  const e=s.e,i=s.i;return ["<10 min",ivlTxt(Math.max(i+1,i*1.2)),ivlTxt(Math.max(i+1,i*e))];
 }
 
 function answer(g){
@@ -115,13 +119,11 @@ function answer(g){
     if(g===1){s.step=0;again(3)}
     else if(g===2){again(5)}
     else if(g===3){ if(s.step>=1){s.s="rev";s.i=s.relearn?1:1;s.d=today+1;delete s.relearn} else {s.step=1;again(7)} }
-    else {s.s="rev";s.i=4;s.d=today+4}
   } else {
     if(g===1){s.e=Math.max(1.3,s.e-.2);s.s="learn";s.step=0;s.relearn=1;again(3)}
     else{
       if(g===2){s.e=Math.max(1.3,s.e-.15);s.i=Math.max(s.i+1,s.i*1.2)}
       if(g===3){s.i=Math.max(s.i+1,s.i*s.e)}
-      if(g===4){s.e+=.15;s.i=Math.max(s.i+2,s.i*s.e*1.3)}
       s.i=Math.round(s.i);s.d=today+s.i;
     }
   }
@@ -132,19 +134,19 @@ function renderCard(){
   const c=S.q[0]; S.shown=false; S.hint=false;
   el.querySelector(".tj-count").innerHTML=counts();
   const card=el.querySelector(".tj-card");
+  // Todo ocupa su sitio desde el principio: al revelar, nada se mueve.
   card.innerHTML='<p class="tj-en"></p><button type="button" class="tj-say" aria-label="Escuchar">'+I.say+'</button>'+
-    (c.ej?'<button type="button" class="tj-hint">Ver pista</button><p class="tj-ej" hidden></p>':'')+
-    '<div class="tj-back" hidden><p class="tj-es"></p>'+(c.ej?'<p class="tj-ej" style="margin-top:14px"></p><p class="tj-tr"></p>':'')+'</div>';
+    '<div class="tj-slot">'+(c.ej?'<button type="button" class="tj-hint">Ver pista</button><p class="tj-ej tj-off"></p>':'')+'</div>'+
+    '<div class="tj-back tj-off"><p class="tj-es"></p><p class="tj-tr"></p></div>';
   card.querySelector(".tj-en").textContent=c.en;
   card.querySelector(".tj-say").onclick=()=>say(c.en);
   if(c.ej){
-    const h=card.querySelector(".tj-hint"), ej=card.querySelector(":scope > .tj-ej");
+    const h=card.querySelector(".tj-hint"), ej=card.querySelector(".tj-ej");
     ej.textContent=c.ej;
-    h.onclick=()=>{S.hint=true;h.hidden=true;ej.hidden=false;say(c.ej)};
-    card.querySelector(".tj-back .tj-ej").textContent=c.ej;
-    card.querySelector(".tj-tr").textContent=c.ejEs;
+    h.onclick=()=>{S.hint=true;h.classList.add("tj-off");h.disabled=true;ej.classList.remove("tj-off");say(c.ej)};
   }
   card.querySelector(".tj-es").textContent=c.es;
+  card.querySelector(".tj-tr").textContent=c.ejEs||"";
   const foot=el.querySelector(".tj-foot");
   foot.innerHTML='<button type="button" class="tj-show">Mostrar respuesta</button>';
   foot.firstChild.onclick=reveal;
@@ -153,10 +155,10 @@ function renderCard(){
 function reveal(){
   if(S.shown||!S.q.length) return; S.shown=true;
   const c=S.q[0], card=el.querySelector(".tj-card");
-  const h=card.querySelector(".tj-hint"), ej=card.querySelector(":scope > .tj-ej");
-  if(h)h.hidden=true; if(ej)ej.hidden=true;
-  card.querySelector(".tj-back").hidden=false;
-  const p=previews(c), names=["Otra vez","Difícil","Bien","Fácil"];
+  const h=card.querySelector(".tj-hint"), ej=card.querySelector(".tj-ej");
+  if(h){h.classList.add("tj-off");h.disabled=true} if(ej)ej.classList.remove("tj-off");
+  card.querySelector(".tj-back").classList.remove("tj-off");
+  const p=previews(c), names=["Otra vez","Difícil","Bien"];
   const foot=el.querySelector(".tj-foot");
   foot.innerHTML='<div class="tj-ans">'+names.map((n,i)=>'<button type="button" data-g="'+(i+1)+'"'+(i===2?' class="g"':'')+'>'+n+'<small>'+p[i]+'</small></button>').join("")+'</div>';
   foot.querySelectorAll("button").forEach(b=>b.onclick=()=>answer(+b.dataset.g));
@@ -222,7 +224,7 @@ addEventListener("keydown",e=>{
   if(e.key==="Escape") return close();
   if(S.paused) { if(e.key===" "){e.preventDefault();setPaused(false)} return }
   if(e.key===" "||e.key==="Enter"){e.preventDefault(); if(!S.shown) reveal(); else answer(3)}
-  else if(S.shown&&/^[1-4]$/.test(e.key)) answer(+e.key);
+  else if(S.shown&&/^[1-3]$/.test(e.key)) answer(+e.key);
   else if(!S.shown&&e.key.toLowerCase()==="p"){const h=el.querySelector(".tj-hint");h&&h.click()}
 });
 
