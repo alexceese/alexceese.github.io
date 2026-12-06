@@ -84,10 +84,11 @@ window.RETO = {
   //  - email: tu dirección (se abre la app de correo del alumno con el mensaje escrito)
   buzon: { formspree: "https://formspree.io/f/mrpkgylw", email: "" },
 
-  // Premio: al completar el último día se muestra un código para abrir una entrada de tu blog.
+  // Premio: el último día, la única palabra nueva de las tarjetas es el código (como una palabra más).
+  // Al terminar el día, el inicio revela que esa palabra abre una entrada de tu blog.
   // id = el id de la entrada en entradas.js ; codigo = su código de 4 caracteres
   premios: {
-    30: { id: "", codigo: "HOPE", es: "esperanza" },   // ← id: la entrada del blog que se abre con HOPE
+    30: { id: "", codigo: "HOPE", es: "esperanza", ej: "There is always hope.", ejEs: "Siempre hay esperanza." },   // ← id: la entrada del blog que se abre con HOPE
   },
 
   // La frase que se ve cada día. Los días especiales tienen la suya;

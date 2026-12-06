@@ -198,7 +198,7 @@ textarea:focus{border-color:var(--mute)}
   <p class="hnote" id="hNote" hidden></p>
   <button class="go" type="button" id="hGo"></button>
   <div class="gift" id="gift" hidden>
-    <p class="mute" style="margin:0;font-size:15px">Has desbloqueado una entrada de Alex.</p>
+    <p class="mute" style="margin:0;font-size:15px;max-width:340px;line-height:1.6">Tu última palabra es también el código para abrir una entrada de Alex.</p>
     <div class="code" id="gCode"></div>
     <a class="go" id="gLink" href="#" style="margin-top:0">Leerla</a>
   </div>
@@ -296,11 +296,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=10"></script>
-<script src="mazo-basico.js?v=10"></script>
-<script src="mazo-phrasal.js?v=10"></script>
-<script src="mazo-intermedio.js?v=10"></script>
-<script src="tarjetas.js?v=10"></script>
+<script src="reto.js?v=11"></script>
+<script src="mazo-basico.js?v=11"></script>
+<script src="mazo-phrasal.js?v=11"></script>
+<script src="mazo-intermedio.js?v=11"></script>
+<script src="tarjetas.js?v=11"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);

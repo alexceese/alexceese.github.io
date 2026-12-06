@@ -105,7 +105,8 @@ function buildQueue(ruta,dia){
   const left=Math.max(0,NUEVAS_DIA(ruta,dia)-(D.hoy.nuevas||0));
   // El último día, la única palabra nueva es el código de la entrada de Alex
   const pr=PREMIO(dia);
-  const fresh=pr?(D.hoy.nuevas?[]:[{id:"code",en:pr.codigo.toLowerCase(),es:(pr.es?pr.es+" · ":"")+"y tu código para abrir una entrada de Alex",ej:"",ejEs:""}])
+  // Se presenta como una palabra normal: que es el código se descubre al terminar el día, en el inicio.
+  const fresh=pr?(D.hoy.nuevas?[]:[{id:"code",en:pr.codigo.toLowerCase(),es:pr.es||"",ej:pr.ej||"",ejEs:pr.ejEs||""}])
                   :pool.filter(c=>!D.c[c.id]).slice(0,left);
   // Mezcla: una nueva cada pocos repasos
   const q=[];let i=0,j=0;
