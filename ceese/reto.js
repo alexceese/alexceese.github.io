@@ -5,48 +5,66 @@
   Guarda el archivo y la web se actualiza sola.
 */
 
+function EJEMPLO(){ return {
+  t: "Ejemplo · Jake wants coffee",
+  texto: [
+    "It is Monday morning. Jake is tired. He wants a coffee.",
+    "He goes to a small coffee shop. Anna works there.",
+    "\"Hello! What do you want?\" Anna asks.",
+    "\"A big coffee, please,\" Jake says. \"Very big.\"",
+    "Anna smiles. She makes a very big coffee. It is too big! Jake needs two hands.",
+    "\"Thank you,\" Jake says. Now he is happy. Now it is a good Monday.",
+  ],
+  audio: "",
+};}
+
 window.RETO = {
 
-  // Enlace a tu canal de YouTube (se usa si un día no tiene vídeo concreto)
-  canal: "https://www.youtube.com/",
+  // Tu canal de YouTube (se usa cuando un día no tiene vídeo concreto)
+  canal: "https://www.youtube.com/@ceeseinput",
 
-  // Tu blog: a donde llevan los enlaces "Dilo, Alex."
+  // Tu blog (para los premios de los días 30, 60 y 90)
   blog: "https://alexceese.github.io/",
 
-  // Las tres rutas. "minutos" = minutos de Anki al día en cada bloque de 30 días (días 1-30, 31-60, 61-90).
-  rutas: {
-    cero: {
-      nombre: "Desde cero",
-      minutos: [10, 12, 15],
-      mazo: { nombre: "Mazo de vocabulario básico", url: "" },        // ← pendiente
-    },
-    base: {
-      nombre: "Base",
-      minutos: [10, 15, 20],
-      mazo: { nombre: "Mazo de phrasal verbs", url: "" },             // ← enlace de descarga
-    },
-    soltura: {
-      nombre: "Soltura",
-      minutos: [10, 15, 20],
-      mazo: { nombre: "Mazo de phrasal verbs (Refold)", url: "" },    // ← enlace de descarga
-    },
+  // ANKI: minutos al día. Cada tramo empieza en el día "desde".
+  // "nota" sale ese primer día del tramo, debajo de las tareas.
+  anki: [
+    { desde: 1,  minutos: 10 },
+    { desde: 16, minutos: 15 },
+    { desde: 31, minutos: 20 },
+    { desde: 61, minutos: 25, extra: "con phrasal verbs",
+      nota: "Hoy empiezan los phrasal verbs. Descarga el mazo e impórtalo en Anki." },
+  ],
+
+  // Mazos para descargar. "basico" es el del principio; "phrasal" entra el día 61.
+  mazos: {
+    basico:  { url: "" },   // ← enlace de descarga (Google Drive, por ejemplo)
+    phrasal: { url: "" },   // ← enlace de descarga
   },
 
-  // Vídeos de tu canal por ruta, en orden. El día 1 usa el primero, el 2 el segundo…
-  // Si se acaban, vuelve a empezar. Si la lista está vacía, enlaza al canal.
-  // Formato: { t: "Título", url: "https://youtu.be/..." }
+  // Las tres rutas (el nivel que elige el alumno al empezar).
+  rutas: {
+    cero:    { nombre: "Desde cero" },
+    base:    { nombre: "Base" },
+    soltura: { nombre: "Soltura" },
+  },
+
+  // VÍDEOS por ruta, en orden: el día 1 usa el primero, el 2 el segundo…
+  // Si se acaban, vuelven a empezar. Si la lista está vacía, se enlaza al canal.
+  // Se ven DENTRO de la web. Formato: { t: "Título", yt: "https://youtu.be/XXXXXXXXXXX" }
   videos: {
     cero: [],
     base: [],
     soltura: [],
   },
 
-  // Minihistorias para leer, igual que los vídeos.
-  // Formato: { t: "Título", url: "https://..." }
+  // MINIHISTORIAS por ruta, igual que los vídeos. Se leen DENTRO de la web.
+  // Formato: { t: "Título", texto: ["Párrafo 1", "Párrafo 2"], audio: "" (opcional, enlace a un .mp3) }
+  // La de ejemplo es solo para ver cómo queda: cámbiala por las tuyas.
   historias: {
-    cero: [],
-    base: [],
-    soltura: [],
+    cero:    [EJEMPLO()],
+    base:    [EJEMPLO()],
+    soltura: [EJEMPLO()],
   },
 
   // Premios: al completar estos días se muestra un código para abrir una entrada de tu blog.

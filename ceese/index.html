@@ -86,6 +86,20 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
 .code{display:flex;gap:10px;margin:16px 0 18px;justify-content:center}
 .code i{font-style:normal;width:48px;height:58px;display:grid;place-items:center;border:1px solid var(--rule);font-size:24px;font-weight:300;text-transform:uppercase}
 
+/* Visor */
+.viewer{position:fixed;inset:0;background:var(--bg);z-index:9;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) clamp(22px,6vw,72px) 60px}
+.viewer[hidden]{display:none}
+.vtop button{font-size:14px;font-weight:300;color:var(--mute);padding:12px 0}
+.vtop button:hover{color:var(--ink)}
+.vbody,.vend{max-width:620px;margin:0 auto}
+.vbody{padding-top:clamp(28px,7vh,80px)}
+.vbody h2{margin-bottom:30px}
+.vbody .frame{position:relative;aspect-ratio:16/9;background:#f4f4f4}
+.vbody .frame.short{aspect-ratio:9/16;max-height:70vh;margin:0 auto}
+.vbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vbody p.st{font-size:clamp(19px,2.1vw,22px);line-height:1.75;margin:0 0 1.1em}
+.vbody audio{width:100%;margin:0 0 30px}
+.vend{padding-top:16px}
 /* Ajustes */
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column;justify-content:center;padding:88px clamp(22px,6vw,72px) 60px;overflow-y:auto}
 .sheet>div{width:100%;max-width:576px;margin:0 auto}
@@ -154,6 +168,13 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
   <a href="https://www.youtube.com/" id="toChannel" target="_blank" rel="noopener">Ceese Comprehensible Input</a>
   <span></span>
 </footer>
+
+<!-- Visor: vídeo o minihistoria dentro de la web -->
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true">
+  <div class="vtop"><button type="button" id="vClose">← Volver</button></div>
+  <div class="vbody" id="vBody"></div>
+  <div class="vend"><button class="go" type="button" id="vDone">Hecho</button></div>
+</div>
 
 <!-- Ajustes -->
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Ajustes">
@@ -231,7 +252,8 @@ function show(id){
 }
 
 const pick=(list,d)=>list&&list.length?list[(d-1)%list.length]:null;
-const bloque=d=>d<=30?0:d<=60?1:2;
+const tramo=d=>R.anki.filter(t=>d>=t.desde).pop();
+const ytId=u=>{const m=(u||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null};
 const frase=d=>R.especiales[d]||R.frases[(d-1)%R.frases.length];
 
 function render(){
@@ -239,12 +261,14 @@ function render(){
   if(S.ultimo===today()||S.hechos>=90) return renderDone();
   const d=S.hechos+1;
   if(S.dia!==d){S.dia=d;S.tareas=[false,false,false];save()}
-  const ruta=R.rutas[S.ruta];
-  const v=pick(R.videos[S.ruta],d), h=pick(R.historias[S.ruta],d);
+  const v=pick(R.videos[S.ruta],d), h=pick(R.historias[S.ruta],d), t=tramo(d);
+  const mazo=t.desde===61?R.mazos.phrasal.url:R.mazos.basico.url;
   const items=[
-    {b:"Anki", s:ruta.minutos[bloque(d)]+" minutos de repaso", url:ruta.mazo.url&&d===1?ruta.mazo.url:"", l:"Mazo"},
-    {b:"Escuchar", s:v?v.t:"Un vídeo de tu nivel en el canal", url:v?v.url:R.canal, l:"Ver"},
-    {b:"Leer", s:h?h.t:"La minihistoria del día", url:h?h.url:"", l:"Leer"},
+    {b:"Anki", s:t.minutos+" minutos"+(t.extra?" · "+t.extra:""), url:(d===1||d===t.desde&&t.nota)&&mazo?mazo:"", l:"Mazo"},
+    v&&ytId(v.yt)?{b:"Escuchar", s:v.t, view:{video:ytId(v.yt),t:v.t}, l:"Ver"}
+       :{b:"Escuchar", s:"Un vídeo de tu nivel en el canal", url:R.canal, l:"Canal"},
+    h&&h.texto?{b:"Leer", s:h.t, view:{story:h}, l:"Leer"}
+       :{b:"Leer", s:"La minihistoria del día", url:h&&h.url||"", l:"Leer"},
   ];
   $("dNum").textContent="Día "+d;
   $("dQuote").textContent=frase(d);
@@ -255,7 +279,9 @@ function render(){
     li.innerHTML='<button type="button" class="chk" aria-label="Marcar como hecho"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-4.9"/></svg></button><button type="button" class="what"><b></b><span></span></button>';
     li.querySelector("b").textContent=it.b;
     li.querySelector("span").textContent=it.s;
-    if(it.url){const a=document.createElement("a");a.className="open";a.href=it.url;a.target="_blank";a.rel="noopener";a.textContent=it.l+" ↗";li.appendChild(a)}
+    if(it.view){const a=document.createElement("button");a.type="button";a.className="open";a.textContent=it.l+" →";
+      a.onclick=()=>openViewer(it.view,()=>{if(!S.tareas[i])toggle()});li.appendChild(a)}
+    else if(it.url){const a=document.createElement("a");a.className="open";a.href=it.url;a.target="_blank";a.rel="noopener";a.textContent=it.l+" ↗";li.appendChild(a)}
     else li.appendChild(document.createElement("span"));
     const toggle=()=>{S.tareas[i]=!S.tareas[i];save();li.classList.toggle("done",S.tareas[i]);
       if(S.tareas.every(Boolean)) setTimeout(complete,450)};
@@ -263,7 +289,8 @@ function render(){
     ul.appendChild(li);
   });
   const help=$("dHelp");
-  if(d===1){help.hidden=false;help.innerHTML='¿Primera vez con Anki? <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener">Descárgalo gratis ↗</a> e importa el mazo. Marca cada tarea al terminarla.'}
+  if(d===1){help.hidden=false;help.innerHTML='¿Primera vez con Anki? <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener">Descárgalo gratis ↗</a> e importa el mazo. Pon un temporizador y marca cada tarea al terminarla.'}
+  else if(d===t.desde&&t.nota){help.hidden=false;help.textContent=t.nota}
   else help.hidden=true;
   show("s-day");
 }
@@ -288,6 +315,27 @@ function renderDone(){
   } else g.hidden=true;
   show("s-done");
 }
+
+/* Visor */
+let onDone=null;
+function openViewer(v,done){
+  const b=$("vBody"); b.innerHTML=""; onDone=done;
+  const h=document.createElement("h2"); h.textContent=v.story?v.story.t:v.t; b.appendChild(h);
+  if(v.video){
+    const f=document.createElement("div"); f.className="frame";
+    f.innerHTML='<iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    f.firstChild.src="https://www.youtube-nocookie.com/embed/"+v.video+"?rel=0&modestbranding=1&playsinline=1";
+    b.appendChild(f);
+  } else {
+    if(v.story.audio){const a=document.createElement("audio");a.controls=true;a.preload="none";a.src=v.story.audio;b.appendChild(a)}
+    v.story.texto.forEach(t=>{const p=document.createElement("p");p.className="st";p.textContent=t;b.appendChild(p)});
+  }
+  $("viewer").hidden=false; $("viewer").scrollTop=0;
+  ev(v.video?"reto/video":"reto/historia",v.video?"Vídeo abierto":"Historia abierta");
+}
+const closeViewer=()=>{$("viewer").hidden=true;$("vBody").innerHTML=""};
+$("vClose").onclick=closeViewer;
+$("vDone").onclick=()=>{const f=onDone;closeViewer();f&&f()};
 
 /* Portada y nivel */
 $("begin").onclick=()=>show("s-level");
@@ -343,7 +391,7 @@ $("setGifts").onclick=()=>{
   });
   panel("setGiftList");
 };
-addEventListener("keydown",e=>{if(e.key==="Escape")sheet.hidden=true});
+addEventListener("keydown",e=>{if(e.key==="Escape"){sheet.hidden=true;closeViewer()}});
 
 /* Añadir a la pantalla de inicio */
 const ua=navigator.userAgent;
