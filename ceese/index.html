@@ -11,6 +11,12 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reto 90">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet">
@@ -87,6 +93,11 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
 .sheet .opts{margin-top:28px}
 .sheet input{font:300 22px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;border:0;border-bottom:1px solid var(--rule);padding:10px 0;width:100%;outline:none;background:none;color:var(--ink)}
 .sheet input:focus{border-color:var(--ink)}
+.steps{margin:26px 0 8px}
+.steps p{display:grid;grid-template-columns:24px 1fr;gap:14px;align-items:baseline;font-size:16px;font-weight:300;line-height:1.6;margin:0 0 16px}
+.steps b{font-weight:500}
+.steps .n{flex:none;width:24px;height:24px;border:1px solid var(--rule);border-radius:50%;display:inline-grid;place-items:center;font-size:12.5px;color:var(--mute);transform:translateY(-1px)}
+.ico{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.5}
 .msg{font-size:14px;color:var(--mute);min-height:1.5em;margin:10px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -95,7 +106,7 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
 
 <div class="bar" id="bar" aria-hidden="true"></div>
 <header class="top">
-  <a href="https://alexceese.github.io/" id="toBlog">Dilo, Alex.</a>
+  <span></span>
   <button type="button" id="openSet" hidden>Ajustes</button>
 </header>
 
@@ -136,6 +147,7 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
     <a class="go" id="gLink" href="#" style="margin-top:0">Leerla</a>
   </div>
   <p class="small" id="cNext"></p>
+  <button type="button" class="go installBtn" hidden style="margin-top:28px">Añadir a la pantalla de inicio</button>
 </section>
 
 <footer class="foot">
@@ -151,6 +163,7 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
       <li><button type="button" id="setLevel"><b>Cambiar de nivel</b><span id="setLevelNow"></span></button></li>
       <li><button type="button" id="setMove"><b>Llevar mi progreso a otro móvil</b><span>Con un código corto.</span></button></li>
       <li><button type="button" id="setGifts" hidden><b>Mis entradas desbloqueadas</b><span id="setGiftsN"></span></button></li>
+      <li><button type="button" class="installBtn" hidden><b>Añadir a la pantalla de inicio</b><span>Ábrelo como una app, sin buscar el enlace.</span></button></li>
       <li><button type="button" id="setReset"><b>Empezar de nuevo</b><span>Borra el progreso de este dispositivo.</span></button></li>
     </ul>
     <button class="go" type="button" id="closeSet">Volver</button>
@@ -163,6 +176,25 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
     <input id="codeIn" maxlength="4" autocomplete="off" spellcheck="false" placeholder="____">
     <p class="msg" id="codeMsg"></p>
     <button class="go" type="button" id="codeBack">Volver</button>
+  </div>
+  <div id="setInstall" hidden>
+    <h2>Añadir a la pantalla de inicio</h2>
+    <div id="instWA" class="steps" hidden>
+      <p style="display:block"><b>Primero, ábrelo en el navegador.</b> Si vienes de WhatsApp, toca <b>⋯</b> o <b>⋮</b> arriba a la derecha y elige <b>Abrir en el navegador</b>.</p>
+    </div>
+    <div id="instIOS" class="steps" hidden>
+      <p><span class="n">1</span><span>Toca el botón <b>Compartir</b> <svg class="ico" viewBox="0 0 24 24" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg> (abajo en Safari, arriba en Chrome).</span></p>
+      <p><span class="n">2</span><span>Baja y elige <b>Añadir a pantalla de inicio</b>.</span></p>
+      <p><span class="n">3</span><span>Pulsa <b>Añadir</b>. Ya tienes el reto como una app.</span></p>
+    </div>
+    <div id="instAnd" class="steps" hidden>
+      <p><span class="n">1</span><span>Toca el menú <b>⋮</b> arriba a la derecha del navegador.</span></p>
+      <p><span class="n">2</span><span>Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.</span></p>
+    </div>
+    <div id="instPC" class="steps" hidden>
+      <p style="display:block">Esto funciona mejor desde el móvil. Abre esta página en tu teléfono y vuelve aquí.</p>
+    </div>
+    <button class="go" type="button" id="instBack">Volver</button>
   </div>
   <div id="setGiftList" hidden>
     <h2>Entradas desbloqueadas</h2>
@@ -188,7 +220,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ev=(path,title)=>{try{window.goatcounter&&goatcounter.count&&goatcounter.count({path,title,event:true})}catch(e){}};
 
 /* Enlaces fijos */
-$("toBlog").href=R.blog; $("toChannel").href=R.canal;
+$("toChannel").href=R.canal;
 
 const screens=["s-start","s-level","s-day","s-done"];
 function show(id){
@@ -210,7 +242,7 @@ function render(){
   const ruta=R.rutas[S.ruta];
   const v=pick(R.videos[S.ruta],d), h=pick(R.historias[S.ruta],d);
   const items=[
-    {b:"Repasar en Anki", s:ruta.nuevas[bloque(d)]+" tarjetas nuevas y los repasos del día", url:ruta.mazo.url&&d===1?ruta.mazo.url:"", l:"Mazo"},
+    {b:"Anki", s:ruta.minutos[bloque(d)]+" minutos de repaso", url:ruta.mazo.url&&d===1?ruta.mazo.url:"", l:"Mazo"},
     {b:"Escuchar", s:v?v.t:"Un vídeo de tu nivel en el canal", url:v?v.url:R.canal, l:"Ver"},
     {b:"Leer", s:h?h.t:"La minihistoria del día", url:h?h.url:"", l:"Leer"},
   ];
@@ -269,7 +301,7 @@ $("levels").addEventListener("click",e=>{
 
 /* Ajustes */
 const sheet=$("sheet");
-const panel=id=>["setMain","setCode","setGiftList"].forEach(p=>$(p).hidden=p!==id);
+const panel=id=>["setMain","setCode","setGiftList","setInstall"].forEach(p=>$(p).hidden=p!==id);
 function openSettings(){
   $("setLevelNow").textContent="Ahora: "+(S.ruta?R.rutas[S.ruta].nombre:"—");
   const got=Object.keys(R.premios).filter(k=>S.hechos>=+k&&R.premios[k].codigo);
@@ -312,6 +344,30 @@ $("setGifts").onclick=()=>{
   panel("setGiftList");
 };
 addEventListener("keydown",e=>{if(e.key==="Escape")sheet.hidden=true});
+
+/* Añadir a la pantalla de inicio */
+const ua=navigator.userAgent;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/.test(ua);
+const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(ua);
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;refreshInstall()});
+addEventListener("appinstalled",()=>{deferred=null;ev("reto/instalada","App añadida a inicio");refreshInstall()});
+function refreshInstall(){
+  const can=!standalone&&(isIOS||isAndroid||deferred);
+  document.querySelectorAll(".installBtn").forEach(b=>b.hidden=!can);
+}
+document.querySelectorAll(".installBtn").forEach(b=>b.onclick=async()=>{
+  if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;refreshInstall();if(r.outcome==="accepted")sheet.hidden=true;return}
+  $("instWA").hidden=!inApp;
+  $("instIOS").hidden=!isIOS; $("instAnd").hidden=!isAndroid||isIOS; $("instPC").hidden=isIOS||isAndroid;
+  panel("setInstall"); sheet.hidden=false;
+});
+$("instBack").onclick=()=>{if(S.ruta)panel("setMain");else sheet.hidden=true};
+if(standalone) ev("reto/abierta-app","Abierta desde inicio");
+refreshInstall();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 render();
 })();

@@ -13,21 +13,21 @@ window.RETO = {
   // Tu blog: a donde llevan los enlaces "Dilo, Alex."
   blog: "https://alexceese.github.io/",
 
-  // Las tres rutas. "nuevas" = tarjetas nuevas de Anki al día en cada bloque de 30 días.
+  // Las tres rutas. "minutos" = minutos de Anki al día en cada bloque de 30 días (días 1-30, 31-60, 61-90).
   rutas: {
     cero: {
       nombre: "Desde cero",
-      nuevas: [5, 8, 10],
+      minutos: [10, 12, 15],
       mazo: { nombre: "Mazo de vocabulario básico", url: "" },        // ← pendiente
     },
     base: {
       nombre: "Base",
-      nuevas: [10, 12, 15],
+      minutos: [10, 15, 20],
       mazo: { nombre: "Mazo de phrasal verbs", url: "" },             // ← enlace de descarga
     },
     soltura: {
       nombre: "Soltura",
-      nuevas: [15, 20, 20],
+      minutos: [10, 15, 20],
       mazo: { nombre: "Mazo de phrasal verbs (Refold)", url: "" },    // ← enlace de descarga
     },
   },
