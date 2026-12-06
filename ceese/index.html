@@ -80,6 +80,7 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
 .task .open:hover{color:var(--ink)}
 .help{font-size:14px;font-weight:300;color:var(--mute);margin:14px 0 0}
 .help a{color:var(--ink)}
+.help b{font-weight:500;color:var(--ink)}
 
 /* Premio */
 .gift{margin:44px 0 0;padding:26px 0 0;border-top:1px solid var(--rule)}
@@ -224,7 +225,10 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
   </div>
 </div>
 
-<script src="reto.js"></script>
+<script src="reto.js?v=4"></script>
+<script src="mazo-basico.js?v=4"></script>
+<script src="mazo-phrasal.js?v=4"></script>
+<script src="tarjetas.js?v=4"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -262,10 +266,11 @@ function render(){
   const d=S.hechos+1;
   if(S.dia!==d){S.dia=d;S.tareas=[false,false,false];save()}
   const v=pick(R.videos[S.ruta],d), h=pick(R.historias[S.ruta],d), t=tramo(d);
-  const mazo=t.desde===61?R.mazos.phrasal.url:R.mazos.basico.url;
+  const tj=window.Tarjetas?Tarjetas.estado():{};
   const items=[
-    {b:"Anki", s:t.minutos+" minutos"+(t.extra?" · "+t.extra:""), url:(d===1||d===t.desde&&t.nota)&&mazo?mazo:"", l:"Mazo"},
-    v&&ytId(v.yt)?{b:"Escuchar", s:v.t, view:{video:ytId(v.yt),t:v.t}, l:"Ver"}
+    {b:"Tarjetas", s:t.minutos+" minutos"+(t.extra?" · "+t.extra:""), anki:t.minutos,
+     l:tj.done?"Repasar":tj.rest!=null&&tj.rest<t.minutos*60?"Seguir":"Empezar"},
+    v&&(ytId(v.yt)||v.lista)?{b:"Escuchar", s:v.t, view:{video:ytId(v.yt),lista:v.lista,t:v.t}, l:"Ver"}
        :{b:"Escuchar", s:"Un vídeo de tu nivel en el canal", url:R.canal, l:"Canal"},
     h&&h.texto?{b:"Leer", s:h.t, view:{story:h}, l:"Leer"}
        :{b:"Leer", s:"La minihistoria del día", url:h&&h.url||"", l:"Leer"},
@@ -279,7 +284,9 @@ function render(){
     li.innerHTML='<button type="button" class="chk" aria-label="Marcar como hecho"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-4.9"/></svg></button><button type="button" class="what"><b></b><span></span></button>';
     li.querySelector("b").textContent=it.b;
     li.querySelector("span").textContent=it.s;
-    if(it.view){const a=document.createElement("button");a.type="button";a.className="open";a.textContent=it.l+" →";
+    if(it.anki){const a=document.createElement("button");a.type="button";a.className="open";a.textContent=it.l+" →";
+      a.onclick=()=>Tarjetas.open({dia:d,minutos:it.anki,onComplete:()=>{if(!S.tareas[i])toggle()},onClose:()=>{if(!S.tareas.every(Boolean))render()}});li.appendChild(a)}
+    else if(it.view){const a=document.createElement("button");a.type="button";a.className="open";a.textContent=it.l+" →";
       a.onclick=()=>openViewer(it.view,()=>{if(!S.tareas[i])toggle()});li.appendChild(a)}
     else if(it.url){const a=document.createElement("a");a.className="open";a.href=it.url;a.target="_blank";a.rel="noopener";a.textContent=it.l+" ↗";li.appendChild(a)}
     else li.appendChild(document.createElement("span"));
@@ -289,7 +296,7 @@ function render(){
     ul.appendChild(li);
   });
   const help=$("dHelp");
-  if(d===1){help.hidden=false;help.innerHTML='¿Primera vez con Anki? <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener">Descárgalo gratis ↗</a> e importa el mazo. Pon un temporizador y marca cada tarea al terminarla.'}
+  if(d===1){help.hidden=false;help.innerHTML='Las tarjetas están aquí mismo: pulsa <b>Empezar</b> y el tiempo corre solo. Puedes pausarlo cuando quieras.'}
   else if(d===t.desde&&t.nota){help.hidden=false;help.textContent=t.nota}
   else help.hidden=true;
   show("s-day");
@@ -321,17 +328,17 @@ let onDone=null;
 function openViewer(v,done){
   const b=$("vBody"); b.innerHTML=""; onDone=done;
   const h=document.createElement("h2"); h.textContent=v.story?v.story.t:v.t; b.appendChild(h);
-  if(v.video){
+  if(v.video||v.lista){
     const f=document.createElement("div"); f.className="frame";
     f.innerHTML='<iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
-    f.firstChild.src="https://www.youtube-nocookie.com/embed/"+v.video+"?rel=0&modestbranding=1&playsinline=1";
+    f.firstChild.src="https://www.youtube-nocookie.com/embed/"+(v.video?v.video+"?":"videoseries?list="+encodeURIComponent(v.lista)+"&")+"rel=0&modestbranding=1&playsinline=1";
     b.appendChild(f);
   } else {
     if(v.story.audio){const a=document.createElement("audio");a.controls=true;a.preload="none";a.src=v.story.audio;b.appendChild(a)}
     v.story.texto.forEach(t=>{const p=document.createElement("p");p.className="st";p.textContent=t;b.appendChild(p)});
   }
   $("viewer").hidden=false; $("viewer").scrollTop=0;
-  ev(v.video?"reto/video":"reto/historia",v.video?"Vídeo abierto":"Historia abierta");
+  ev(v.story?"reto/historia":"reto/video",v.story?"Historia abierta":"Vídeo abierto");
 }
 const closeViewer=()=>{$("viewer").hidden=true;$("vBody").innerHTML=""};
 $("vClose").onclick=closeViewer;
@@ -361,7 +368,7 @@ $("closeSet").onclick=()=>sheet.hidden=true;
 $("setLevel").onclick=()=>{sheet.hidden=true;show("s-level")};
 $("setReset").onclick=()=>{
   if(!confirm("¿Seguro? Se borrará tu progreso en este dispositivo.")) return;
-  S={ruta:null,hechos:0,ultimo:null,dia:null,tareas:[false,false,false]};save();sheet.hidden=true;render();
+  S={ruta:null,hechos:0,ultimo:null,dia:null,tareas:[false,false,false]};save();window.Tarjetas&&Tarjetas.reset();sheet.hidden=true;render();
 };
 $("setMove").onclick=()=>{
   const c=LET[S.ruta]+String(S.hechos).padStart(2,"0")+(S.ultimo===today()?"H":"X");

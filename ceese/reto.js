@@ -5,6 +5,8 @@
   Guarda el archivo y la web se actualiza sola.
 */
 
+function PRUEBA_VIDEO(){ return { t: "Prueba · vídeos del canal", lista: "UUths2sYQGs7flvqvYYskDKQ" }; }
+
 function EJEMPLO(){ return {
   t: "Ejemplo · Jake wants coffee",
   texto: [
@@ -26,21 +28,18 @@ window.RETO = {
   // Tu blog (para los premios de los días 30, 60 y 90)
   blog: "https://alexceese.github.io/",
 
-  // ANKI: minutos al día. Cada tramo empieza en el día "desde".
+  // TARJETAS (el "Anki" de la web): palabras nuevas que entran cada día.
+  nuevasDia: 10,
+
+  // TARJETAS: minutos al día. Cada tramo empieza en el día "desde".
   // "nota" sale ese primer día del tramo, debajo de las tareas.
   anki: [
     { desde: 1,  minutos: 10 },
     { desde: 16, minutos: 15 },
     { desde: 31, minutos: 20 },
     { desde: 61, minutos: 25, extra: "con phrasal verbs",
-      nota: "Hoy empiezan los phrasal verbs. Descarga el mazo e impórtalo en Anki." },
+      nota: "Hoy empiezan los phrasal verbs: a partir de hoy, las tarjetas nuevas son phrasal verbs." },
   ],
-
-  // Mazos para descargar. "basico" es el del principio; "phrasal" entra el día 61.
-  mazos: {
-    basico:  { url: "" },   // ← enlace de descarga (Google Drive, por ejemplo)
-    phrasal: { url: "" },   // ← enlace de descarga
-  },
 
   // Las tres rutas (el nivel que elige el alumno al empezar).
   rutas: {
@@ -52,10 +51,11 @@ window.RETO = {
   // VÍDEOS por ruta, en orden: el día 1 usa el primero, el 2 el segundo…
   // Si se acaban, vuelven a empezar. Si la lista está vacía, se enlaza al canal.
   // Se ven DENTRO de la web. Formato: { t: "Título", yt: "https://youtu.be/XXXXXXXXXXX" }
+  // El de prueba enseña la lista de subidas de tu canal: cámbialo por los tuyos.
   videos: {
-    cero: [],
-    base: [],
-    soltura: [],
+    cero:    [PRUEBA_VIDEO()],
+    base:    [PRUEBA_VIDEO()],
+    soltura: [PRUEBA_VIDEO()],
   },
 
   // MINIHISTORIAS por ruta, igual que los vídeos. Se leen DENTRO de la web.
