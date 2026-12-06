@@ -87,7 +87,7 @@ window.RETO = {
   // Premio: al completar el último día se muestra un código para abrir una entrada de tu blog.
   // id = el id de la entrada en entradas.js ; codigo = su código de 4 caracteres
   premios: {
-    30: { id: "", codigo: "" },
+    30: { id: "", codigo: "HOPE", es: "esperanza" },   // ← id: la entrada del blog que se abre con HOPE
   },
 
   // La frase que se ve cada día. Los días especiales tienen la suya;

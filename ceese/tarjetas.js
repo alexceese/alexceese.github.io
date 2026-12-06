@@ -10,7 +10,7 @@ const KEY="ceese-tarjetas";
 // Palabras nuevas del día: empiezan altas y bajan hasta el último día ([inicio, fin]).
 const NUEVAS_DIA=(ruta,dia)=>{const R=window.RETO||{}, N=R.dias||30, n=(R.rutas&&R.rutas[ruta]&&R.rutas[ruta].nuevas)||10;
   if(!Array.isArray(n)) return n; const [a,b]=n; return Math.max(b,Math.round(a-(a-b)*(Math.min(dia,N)-1)/Math.max(1,N-1)))};
-const CODIGO=dia=>{const R=window.RETO||{}, N=R.dias||30, p=R.premios&&R.premios[N]; return dia>=N&&p&&p.codigo?p.codigo:""};
+const PREMIO=dia=>{const R=window.RETO||{}, N=R.dias||30, p=R.premios&&R.premios[N]; return dia>=N&&p&&p.codigo?p:null};
 const DAY=()=>{const n=new Date();return Math.floor((n-n.getTimezoneOffset()*60000)/864e5)};
 
 /* Mazos → tarjetas con id estable */
@@ -104,8 +104,8 @@ function buildQueue(ruta,dia){
   const pool=SECUENCIA(ruta);
   const left=Math.max(0,NUEVAS_DIA(ruta,dia)-(D.hoy.nuevas||0));
   // El último día, la única palabra nueva es el código de la entrada de Alex
-  const code=CODIGO(dia);
-  const fresh=code?(D.hoy.nuevas?[]:[{id:"code",en:code.toUpperCase(),es:"Es tu código para abrir una entrada de Alex.",ej:"",ejEs:""}])
+  const pr=PREMIO(dia);
+  const fresh=pr?(D.hoy.nuevas?[]:[{id:"code",en:pr.codigo.toLowerCase(),es:(pr.es?pr.es+" · ":"")+"y tu código para abrir una entrada de Alex",ej:"",ejEs:""}])
                   :pool.filter(c=>!D.c[c.id]).slice(0,left);
   // Mezcla: una nueva cada pocos repasos
   const q=[];let i=0,j=0;
