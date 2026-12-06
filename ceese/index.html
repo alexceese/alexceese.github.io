@@ -133,11 +133,17 @@ textarea:focus{border-color:var(--mute)}
 .sr-en .w.on{background:#ececec}
 .sr-word{min-height:1.6em;margin:14px 0 0;font-size:15px;font-weight:300;color:var(--mute)}
 .sr-word b{font-weight:500;color:var(--ink)}
-.sr-list{list-style:none;margin:0 0 10px;padding:0;max-width:620px;margin-inline:auto}
-.sr-list li{padding:14px 0;border-top:1px solid var(--rule);font-size:clamp(18px,2vw,20px);line-height:1.5;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:8px;transition:opacity .3s}
-.sr-list li:last-child{border-bottom:1px solid var(--rule)}
-.sr-list li small{font-size:12px;color:var(--mute);padding-top:5px}
-.sr-list li:hover{opacity:.55}
+.sr-all p{font-size:clamp(19px,2.1vw,22px);line-height:1.6;margin:0 0 1.2em;cursor:pointer;transition:opacity .3s}
+.sr-all p:hover{opacity:.6}
+.sr-err{display:block;margin:28px auto 0;font-size:13px;font-weight:300;color:var(--mute);padding:8px}
+.sr-err:hover{color:var(--ink)}
+/* Pantallas anchas (portátil): frases más largas, en menos líneas */
+@media (min-width:900px) and (min-aspect-ratio:4/3){
+  .vbody.wide,.vend.wide{max-width:min(1120px,88vw)}
+  .vbody.wide .sr-en{font-size:clamp(30px,2.5vw,40px);min-height:2.9em;text-wrap:pretty}
+  .vbody.wide .sr-es{font-size:clamp(22px,1.7vw,26px)}
+  .vbody.wide .sr-nav{max-width:min(1120px,88vw)}
+}
 .sr-say{margin-top:20px;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--mute)}
 .sr-say:hover{color:var(--ink);border-color:var(--mute)}
 .sr-say svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.3}
@@ -230,6 +236,20 @@ textarea:focus{border-color:var(--mute)}
   <div class="vend" id="vend"><button class="go" type="button" id="vDone">Hecho</button></div>
 </div>
 
+<!-- ¿Algún error? -->
+<div class="sheet" id="errSheet" hidden role="dialog" aria-modal="true" aria-label="¿Algún error?" style="z-index:12">
+  <div>
+    <h2>¿Algún error?</h2>
+    <p class="mute" id="errCtx" style="font-size:14px;font-weight:300;margin:14px 0 24px;line-height:1.5"></p>
+    <textarea id="errText" rows="4" placeholder="Cuéntanos qué está mal" style="width:100%;font:300 17px/1.5 Inter,sans-serif;border:0;border-bottom:1px solid var(--rule);outline:none;resize:vertical;padding:8px 0;background:none;color:var(--ink)"></textarea>
+    <p class="msg" id="errMsg"></p>
+    <div style="display:flex;gap:28px;align-items:center">
+      <button class="go" type="button" id="errSend" style="margin-top:20px">Enviar</button>
+      <button type="button" id="errBack" style="margin-top:20px;font-size:15px;color:var(--mute);padding:14px 0">Volver</button>
+    </div>
+  </div>
+</div>
+
 <!-- Ajustes -->
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Ajustes">
   <div id="setMain">
@@ -309,11 +329,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=12"></script>
-<script src="mazo-basico.js?v=12"></script>
-<script src="mazo-phrasal.js?v=12"></script>
-<script src="mazo-intermedio.js?v=12"></script>
-<script src="tarjetas.js?v=12"></script>
+<script src="reto.js?v=13"></script>
+<script src="mazo-basico.js?v=13"></script>
+<script src="mazo-phrasal.js?v=13"></script>
+<script src="mazo-intermedio.js?v=13"></script>
+<script src="tarjetas.js?v=13"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -476,6 +496,23 @@ $("feedSend").onclick=async()=>{
   } else m.textContent="El buzón aún no está activo.";
 };
 
+/* ¿Algún error? (desde historias y tarjetas) */
+let errCtx="";
+window.reportarError=ctx=>{errCtx=ctx||"";$("errCtx").textContent=errCtx;$("errText").value="";$("errMsg").textContent="";$("errSheet").hidden=false;setTimeout(()=>$("errText").focus(),50)};
+$("errBack").onclick=()=>$("errSheet").hidden=true;
+$("errSend").onclick=async()=>{
+  const txt=$("errText").value.trim(), m=$("errMsg");
+  if(txt.length<2){m.textContent="Escribe algo antes de enviar.";return}
+  const info="Día "+(S.hechos+(S.ultimo===today()?0:1))+" · nivel "+(S.ruta?R.rutas[S.ruta].nombre:"—");
+  const B=R.buzon||{};
+  if(!B.formspree){m.textContent="El buzón aún no está activo.";return}
+  m.textContent="Enviando…";
+  try{const r=await fetch(B.formspree,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({tipo:"error",donde:errCtx,mensaje:txt,info})});
+    if(!r.ok) throw 0; m.textContent="Recibido. ¡Gracias por avisar!"; $("errText").value=""; ev("reto/error","Error reportado");
+    setTimeout(()=>$("errSheet").hidden=true,1200);
+  }catch(e){m.textContent="No se ha podido enviar. Inténtalo más tarde."}
+};
+
 /* Visor */
 let onDone=null;
 function openViewer(v,done){
@@ -487,6 +524,7 @@ function openViewer(v,done){
     f.firstChild.src="https://www.youtube-nocookie.com/embed/"+(v.video?v.video+"?":"videoseries?list="+encodeURIComponent(v.lista)+"&")+"rel=0&modestbranding=1&playsinline=1";
     b.appendChild(f);
   } else { story=v.story; idx=0; drawStory(); }
+  $("vBody").classList.toggle("wide",!!v.story);
   $("vMode").hidden=!v.story; $("vend").hidden=!!v.story;
   $("viewer").hidden=false; $("viewer").scrollTop=0;
   ev(v.story?"reto/historia":"reto/video",v.story?"Historia abierta":"Vídeo abierto");
@@ -513,17 +551,39 @@ function buildDic(){
 const forms=w=>{w=w.toLowerCase().replace(/'s$/,"");const v=[w];if(IRR[w])v.push(IRR[w]);
   if(w.endsWith("ies"))v.push(w.slice(0,-3)+"y");if(w.endsWith("es"))v.push(w.slice(0,-2));if(w.endsWith("s"))v.push(w.slice(0,-1));
   if(w.endsWith("ing"))v.push(w.slice(0,-3),w.slice(0,-3)+"e",w.slice(0,-4));if(w.endsWith("ed"))v.push(w.slice(0,-2),w.slice(0,-1),w.slice(0,-3));return v};
-function lookup(ws,i,glos){
+/* Significado de una palabra, de lo más preciso a lo más general:
+   1) glosario de ESA frase (traducción según el contexto; admite "palabra#2" para la 2ª vez que sale)
+   2) glosario de la historia  3) tarjetas del reto  4) contracciones (he's = he is) */
+const CONTR={"'s":"is","'re":"are","'m":"am","'ll":"will","'ve":"have","'d":"would","n't":"not"};
+function lookup(ws,i,frase,glos){
   if(!DIC)buildDic();
-  const G={};Object.keys(glos||{}).forEach(k=>G[k.toLowerCase()]=glos[k]);
-  const get=k=>G[k]||DIC[k];
-  // Primero expresiones de 3 y 2 palabras que contengan la tocada (phrasal verbs, "a lot"...)
+  const low=ws.map(w=>w.toLowerCase());
+  const F={},G={};Object.keys(frase||{}).forEach(k=>F[k.toLowerCase()]=frase[k]);Object.keys(glos||{}).forEach(k=>G[k.toLowerCase()]=glos[k]);
+  // Expresiones de varias palabras que incluyan la tocada
+  for(const len of [5,4,3,2]) for(let st=i-len+1;st<=i;st++){
+    if(st<0||st+len>ws.length) continue;
+    const k=low.slice(st,st+len).join(" ");
+    if(F[k]) return {from:st,len,phrase:ws.slice(st,st+len).join(" "),es:F[k]};
+  }
+  const w=low[i], n=low.slice(0,i+1).filter(x=>x===w).length;
+  if(F[w+"#"+n]) return {from:i,len:1,phrase:ws[i],es:F[w+"#"+n]};
+  if(F[w]) return {from:i,len:1,phrase:ws[i],es:F[w]};
   for(const len of [3,2]) for(let st=i-len+1;st<=i;st++){
     if(st<0||st+len>ws.length) continue;
-    const parts=ws.slice(st,st+len); const heads=forms(parts[0]);
-    for(const h of heads){const k=[h,...parts.slice(1).map(x=>x.toLowerCase())].join(" "); if(get(k)) return {from:st,len,phrase:parts.join(" "),es:get(k)}}
+    const parts=low.slice(st,st+len);
+    for(const h of forms(parts[0])){const k=[h,...parts.slice(1)].join(" "); const v=G[k]||DIC[k]; if(v) return {from:st,len,phrase:ws.slice(st,st+len).join(" "),es:v}}
   }
-  for(const f of forms(ws[i])) if(get(f)) return {from:i,len:1,phrase:ws[i],es:get(f)};
+  if(G[w]) return {from:i,len:1,phrase:ws[i],es:G[w]};
+  // Contracciones: he's → he is
+  const c=Object.keys(CONTR).find(x=>w.endsWith(x)&&w.length>x.length);
+  if(c){
+    let base=w.slice(0,-c.length), extra=CONTR[c];
+    if(c==="n't"){ base={"can":"can","won":"will","don":"do","doesn":"do","didn":"do","isn":"be","aren":"be","wasn":"be"}[base]||base }
+    const b=(forms(base).map(f=>DIC[f]).find(Boolean)||"");
+    const e=c==="n't"?"no":(extra==="is"||extra==="are"||extra==="am")?"es / está":(extra==="will"?"(futuro)":extra==="would"?"(condicional)":"ha");
+    return {from:i,len:1,phrase:ws[i]+" = "+base+" "+extra,es:(b?b+" + ":"")+e};
+  }
+  if(!/'/.test(w)) for(const f of forms(w)) if(DIC[f]) return {from:i,len:1,phrase:ws[i],es:DIC[f]};
   return {from:i,len:1,phrase:ws[i],es:""};
 }
 function drawStory(){
@@ -533,20 +593,20 @@ function drawStory(){
   if(modo==="todo"){
     const h=document.createElement("h2"); h.textContent=story.t||""; if(h.textContent) b.appendChild(h);
     if(story.audio){const a=document.createElement("audio");a.controls=true;a.preload="none";a.src=story.audio;b.appendChild(a)}
-    const ul=document.createElement("ul"); ul.className="sr-list";
-    T.forEach((x,i)=>{const li=document.createElement("li");li.innerHTML="<small></small><span></span>";
-      li.firstChild.textContent=i+1; li.lastChild.textContent=enTxt(x);
-      li.onclick=()=>{idx=i;modo="frase";try{localStorage.setItem("ceese-modo",modo)}catch(e){};drawStory();$("viewer").scrollTop=0};
-      ul.appendChild(li)});
-    b.appendChild(ul);
+    const box=document.createElement("div"); box.className="sr-all";
+    T.forEach((x,i)=>{const p=document.createElement("p");p.textContent=enTxt(x);
+      p.onclick=()=>{idx=i;modo="frase";try{localStorage.setItem("ceese-modo",modo)}catch(e){};drawStory();$("viewer").scrollTop=0};
+      box.appendChild(p)});
+    b.appendChild(box);
     const nav=document.createElement("div"); nav.className="sr-nav"; nav.style.justifyContent="center";
     nav.innerHTML='<button type="button">Hecho</button>'; nav.firstChild.onclick=closeViewer; b.appendChild(nav);
     return;
   }
-  const [en,es]=Array.isArray(T[idx])?T[idx]:[T[idx],""];
+  const [en,es,gf]=Array.isArray(T[idx])?T[idx]:[T[idx],"",null];
   b.innerHTML='<div class="sr"><p class="sr-n"></p><p class="sr-en"></p><p class="sr-word"></p><button type="button" class="sr-say" aria-label="Escuchar">'+SAY+'</button>'+
     '<div class="sr-slot">'+(es?'<button type="button" class="sr-tbtn">Ver traducción</button><p class="sr-es off"></p>':'')+'</div></div>'+
-    '<div class="sr-nav"><button type="button" class="sr-prev">← Anterior</button><button type="button" class="sr-next"></button></div>';
+    '<div class="sr-nav"><button type="button" class="sr-prev">← Anterior</button><button type="button" class="sr-next"></button></div>'+
+    '<button type="button" class="sr-err">¿Algún error?</button>';
   b.querySelector(".sr-n").textContent=(story.t?story.t+" · ":"")+(idx+1)+" / "+n;
   // Cada palabra se puede tocar para ver su significado
   const pe=document.createElement("span"), pw=b.querySelector(".sr-word"); b.querySelector(".sr-en").appendChild(pe);
@@ -561,13 +621,14 @@ function drawStory(){
   const words=[...pe.querySelectorAll(".w")];
   words.forEach((w,i)=>w.onclick=()=>{
     words.forEach(x=>x.classList.remove("on"));
-    const r=lookup(words.map(x=>x.textContent),i,story.glosario);
+    const r=lookup(words.map(x=>x.textContent),i,gf,story.glosario);
     for(let j=r.from;j<r.from+r.len;j++)words[j].classList.add("on");
     pw.innerHTML="";const bb=document.createElement("b");bb.textContent=r.phrase;pw.appendChild(bb);
-    pw.appendChild(document.createTextNode(r.es?" — "+r.es:" — no está en tus tarjetas"));
+    pw.appendChild(document.createTextNode(r.es?" — "+r.es:" — sin traducción"));
     speak(r.phrase);
   });
   b.querySelector(".sr-say").onclick=()=>speak(en);
+  b.querySelector(".sr-err").onclick=()=>reportarError((story.t||"Historia")+" · frase "+(idx+1)+": "+en);
   if(es){const tb=b.querySelector(".sr-tbtn"), te=b.querySelector(".sr-es"); te.textContent=es;
     tb.onclick=()=>{tb.classList.add("off");tb.disabled=true;te.classList.remove("off")}}
   const pv=b.querySelector(".sr-prev"), nx=b.querySelector(".sr-next");

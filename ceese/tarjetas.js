@@ -54,6 +54,8 @@ const css=`
 .tj-back{margin-top:22px;padding-top:24px;border-top:1px solid var(--rule);width:100%}
 .tj-es{font-size:clamp(22px,3vw,28px);font-weight:500;margin:0;letter-spacing:-.01em}
 .tj-tr{font-size:15px;font-weight:300;color:var(--mute);margin:10px 0 0}
+.tj-err{margin-top:18px;font-size:12.5px;font-weight:300;color:var(--mute);padding:6px}
+.tj-err:hover{color:var(--ink)}
 .tj-foot{max-width:620px;width:100%;margin:0 auto}
 .tj-foot{height:58px;display:flex;align-items:center;justify-content:center}
 .tj-show{font-size:15px;letter-spacing:.03em;padding:12px 0;border-bottom:1px solid var(--ink);transition:opacity .3s}
@@ -154,7 +156,7 @@ function renderCard(){
   // Todo ocupa su sitio desde el principio: al revelar, nada se mueve.
   card.innerHTML='<p class="tj-en"></p><button type="button" class="tj-say" aria-label="Escuchar">'+I.say+'</button>'+
     '<div class="tj-slot">'+(c.ej?'<button type="button" class="tj-hint">Ver pista</button><p class="tj-ej tj-off"></p>':'')+'</div>'+
-    '<div class="tj-back tj-off"><p class="tj-es"></p><p class="tj-tr"></p></div>';
+    '<div class="tj-back tj-off"><p class="tj-es"></p><p class="tj-tr"></p><button type="button" class="tj-err">¿Algún error?</button></div>';
   card.querySelector(".tj-en").textContent=c.en;
   card.querySelector(".tj-say").onclick=()=>say(c.en);
   if(c.ej){
@@ -164,6 +166,8 @@ function renderCard(){
   }
   card.querySelector(".tj-es").textContent=c.es;
   card.querySelector(".tj-tr").textContent=c.ejEs||"";
+  card.querySelector(".tj-err").onclick=()=>{ if(!window.reportarError) return; setPaused(true);
+    reportarError("Tarjeta: "+c.en+" → "+c.es+(c.ej?" ("+c.ej+" → "+c.ejEs+")":"")) };
   const foot=el.querySelector(".tj-foot");
   foot.innerHTML='<button type="button" class="tj-show">Mostrar respuesta</button>';
   foot.firstChild.onclick=reveal;

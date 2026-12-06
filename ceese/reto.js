@@ -10,60 +10,57 @@ function PRUEBA_VIDEO(){ return { t: "", lista: "UUths2sYQGs7flvqvYYskDKQ", dur:
 // Repite cada historia de ejemplo n veces (solo mientras no haya historias reales)
 function RELLENO(lista,n){ return lista.flatMap(h=>Array(n).fill(h)); }
 
+function EJEMPLO(){ return {
+  t: "Jake wants coffee",
+  texto: [
+    ["It is morning. Jake is very tired.", "Es por la mañana. Jake está muy cansado.", {"it is morning": "es por la mañana", "is#2": "está", "very": "muy", "tired": "cansado"}],
+    ["He wants a coffee.", "Quiere un café.", {"he": "él", "wants": "quiere", "a": "un", "coffee": "café"}],
+    ["He sees a small shop near the house.", "Ve una tienda pequeña cerca de la casa.", {"he": "él", "sees": "ve", "a": "una", "small": "pequeña", "shop": "tienda", "near": "cerca de", "the": "la", "house": "casa"}],
+    ["Anna works there.", "Anna trabaja allí.", {"works": "trabaja", "there": "allí"}],
+    ["\"Hello, Jake! How are you?\"", "\"¡Hola, Jake! ¿Cómo estás?\"", {"hello": "hola", "how are you": "¿cómo estás?", "how": "cómo", "are": "estás", "you": "tú"}],
+    ["\"I am very tired,\" Jake says.", "\"Estoy muy cansado\", dice Jake.", {"i am": "estoy", "i": "yo", "am": "estoy", "very": "muy", "tired": "cansado", "says": "dice"}],
+    ["\"A coffee, please. A big coffee.\"", "\"Un café, por favor. Un café grande.\"", {"a": "un", "coffee": "café", "please": "por favor", "big": "grande"}],
+    ["Anna makes a very big coffee.", "Anna prepara un café muy grande.", {"makes": "prepara", "a": "un", "very": "muy", "big": "grande", "coffee": "café"}],
+    ["It is too big!", "¡Es demasiado grande!", {"it is": "es", "too": "demasiado", "big": "grande"}],
+    ["Jake drinks the coffee. Now he is happy.", "Jake se bebe el café. Ahora está contento.", {"drinks": "se bebe", "the": "el", "coffee": "café", "now": "ahora", "he is": "está", "happy": "contento"}],
+    ["\"Thank you, Anna!\"", "\"¡Gracias, Anna!\"", {"thank you": "gracias"}],
+    ["\"It is a good day,\" Anna says.", "\"Es un buen día\", dice Anna.", {"it is": "es", "a": "un", "good": "buen", "day": "día", "says": "dice"}],
+  ],
+};}
+
 function EJEMPLO_2(){ return {
   t: "The noisy neighbor",
   texto: [
-    ["Anna lives in a small flat in the city.", "Anna vive en un piso pequeño en la ciudad."],
-    ["Every night, her neighbor plays the drums.", "Todas las noches, su vecino toca la batería."],
-    ["Anna can't sleep, and she is very tired at work.", "Anna no puede dormir y está muy cansada en el trabajo."],
-    ["One evening, she knocks on his door.", "Una tarde, llama a su puerta."],
-    ["A man opens the door. It's Jake!", "Un hombre abre la puerta. ¡Es Jake!"],
-    ["\"Hi, I'm Anna. I live next door,\" she says.", "\"Hola, soy Anna. Vivo en la puerta de al lado\", dice."],
-    ["\"Your music is great, but it's very loud at night.\"", "\"Tu música es genial, pero está muy alta por la noche.\""],
-    ["Jake is surprised. \"Oh, I'm sorry! I didn't know.\"", "Jake se sorprende. \"¡Oh, lo siento! No lo sabía.\""],
-    ["\"Can you play in the afternoon?\" Anna asks.", "\"¿Puedes tocar por la tarde?\", pregunta Anna."],
-    ["\"Sure. From four to eight. Is that okay?\"", "\"Claro. De cuatro a ocho. ¿Te va bien?\""],
-    ["Anna smiles. \"Perfect. Thank you, Jake.\"", "Anna sonríe. \"Perfecto. Gracias, Jake.\""],
-    ["That night, Anna sleeps very well.", "Esa noche, Anna duerme muy bien."],
+    ["Anna lives in a small flat in the city.", "Anna vive en un piso pequeño en la ciudad.", {"lives": "vive", "in": "en", "a": "un", "small": "pequeño", "flat": "piso", "the": "la", "city": "ciudad"}],
+    ["Every night, her neighbor plays the drums.", "Todas las noches, su vecino toca la batería.", {"every night": "todas las noches", "every": "cada / todas las", "night": "noche", "her": "su (de ella)", "neighbor": "vecino", "plays": "toca", "the drums": "la batería", "drums": "batería"}],
+    ["Anna can't sleep, and she is very tired at work.", "Anna no puede dormir y está muy cansada en el trabajo.", {"can't": "no puede", "sleep": "dormir", "and": "y", "she": "ella", "is": "está", "very": "muy", "tired": "cansada", "at work": "en el trabajo", "at": "en", "work": "trabajo"}],
+    ["One evening, she knocks on his door.", "Una tarde, llama a su puerta.", {"one evening": "una tarde", "one": "una", "evening": "tarde (al anochecer)", "she": "ella", "knocks on": "llama a", "knocks": "llama (golpea)", "on": "a / en", "his": "su (de él)", "door": "puerta"}],
+    ["A man opens the door. It's Jake!", "Un hombre abre la puerta. ¡Es Jake!", {"a": "un", "man": "hombre", "opens": "abre", "the": "la", "door": "puerta", "it's": "es (it is)"}],
+    ["\"Hi, I'm Anna. I live next door,\" she says.", "\"Hola, soy Anna. Vivo en la puerta de al lado\", dice.", {"hi": "hola", "i'm": "soy (I am)", "i": "yo", "live": "vivo", "next door": "en la puerta de al lado", "next": "de al lado", "door": "puerta", "she": "ella", "says": "dice"}],
+    ["\"Your music is great, but it's very loud at night.\"", "\"Tu música es genial, pero está muy alta por la noche.\"", {"your": "tu", "music": "música", "is": "es", "great": "genial", "but": "pero", "it's": "está (it is)", "very": "muy", "loud": "alta (de volumen)", "at night": "por la noche"}],
+    ["Jake is surprised. \"Oh, I'm sorry! I didn't know.\"", "Jake se sorprende. \"¡Oh, lo siento! No lo sabía.\"", {"is surprised": "se sorprende", "is": "está", "surprised": "sorprendido", "oh": "oh", "i'm sorry": "lo siento", "sorry": "lo siento", "i didn't know": "no lo sabía", "didn't know": "no sabía", "didn't": "no (pasado)", "know": "saber"}],
+    ["\"Can you play in the afternoon?\" Anna asks.", "\"¿Puedes tocar por la tarde?\", pregunta Anna.", {"can you": "¿puedes?", "can": "poder", "you": "tú", "play": "tocar", "in the afternoon": "por la tarde", "afternoon": "tarde", "asks": "pregunta"}],
+    ["\"Sure. From four to eight. Is that okay?\"", "\"Claro. De cuatro a ocho. ¿Te va bien?\"", {"sure": "claro", "from": "de / desde", "four": "cuatro", "to": "a / hasta", "eight": "ocho", "is that okay": "¿te va bien?", "that": "eso", "okay": "bien"}],
+    ["Anna smiles. \"Perfect. Thank you, Jake.\"", "Anna sonríe. \"Perfecto. Gracias, Jake.\"", {"smiles": "sonríe", "perfect": "perfecto", "thank you": "gracias"}],
+    ["That night, Anna sleeps very well.", "Esa noche, Anna duerme muy bien.", {"that night": "esa noche", "that": "esa", "night": "noche", "sleeps": "duerme", "very well": "muy bien", "very": "muy", "well": "bien"}],
   ],
-  glosario: { "flat": "piso", "drums": "batería", "knocks": "llama (a la puerta)", "evening": "tarde-noche", "loud": "alto (volumen)", "surprised": "sorprendido", "afternoon": "tarde", "perfect": "perfecto", "sure": "claro" },
 };}
 
 function EJEMPLO_3(){ return {
   t: "A job interview",
   texto: [
-    ["Jake has a job interview on Monday, and he's really nervous.", "Jake tiene una entrevista de trabajo el lunes y está muy nervioso."],
-    ["He has been looking for a new job for almost six months.", "Lleva casi seis meses buscando un trabajo nuevo."],
-    ["On Sunday night, he can't stop thinking about it.", "El domingo por la noche, no puede dejar de pensar en ello."],
-    ["Anna calls him to check how he's feeling.", "Anna le llama para ver cómo se siente."],
-    ["\"Relax,\" she says. \"Just be yourself and tell them about your experience.\"", "\"Relájate\", dice. \"Sé tú mismo y háblales de tu experiencia.\""],
-    ["\"What if they ask me something I don't know?\"", "\"¿Y si me preguntan algo que no sé?\""],
-    ["\"Then be honest. Nobody expects you to know everything.\"", "\"Entonces sé sincero. Nadie espera que lo sepas todo.\""],
-    ["The next morning, Jake arrives early and takes a deep breath.", "A la mañana siguiente, Jake llega temprano y respira hondo."],
-    ["The interview goes better than he expected.", "La entrevista sale mejor de lo que esperaba."],
-    ["Two days later, he gets an email: they want him for the job!", "Dos días después, le llega un correo: ¡le quieren para el puesto!"],
-    ["He calls Anna immediately. \"I got it! Thank you for the advice.\"", "Llama a Anna inmediatamente. \"¡Me lo han dado! Gracias por el consejo.\""],
+    ["Jake has a job interview on Monday, and he's really nervous.", "Jake tiene una entrevista de trabajo el lunes y está muy nervioso.", {"has": "tiene", "a": "una", "job interview": "entrevista de trabajo", "job": "trabajo", "interview": "entrevista", "on monday": "el lunes", "monday": "lunes", "and": "y", "he's": "está (he is)", "really": "muy / de verdad", "nervous": "nervioso"}],
+    ["He has been looking for a new job for almost six months.", "Lleva casi seis meses buscando un trabajo nuevo.", {"has been looking for": "lleva buscando", "looking for": "buscando", "he": "él", "a": "un", "new": "nuevo", "job": "trabajo", "for#2": "durante (desde hace)", "almost": "casi", "six": "seis", "months": "meses"}],
+    ["On Sunday night, he can't stop thinking about it.", "El domingo por la noche, no puede dejar de pensar en ello.", {"on sunday night": "el domingo por la noche", "sunday": "domingo", "night": "noche", "he": "él", "can't stop": "no puede dejar de", "can't": "no puede", "stop": "dejar de / parar", "thinking about": "pensar en", "thinking": "pensar", "about": "en / sobre", "it": "ello"}],
+    ["Anna calls him to check how he's feeling.", "Anna le llama para ver cómo se siente.", {"calls": "llama", "him": "le (a él)", "to check": "para ver", "check": "ver / comprobar", "how": "cómo", "he's feeling": "se siente", "he's": "él está (he is)", "feeling": "sintiendo"}],
+    ["\"Relax,\" she says. \"Just be yourself and tell them about your experience.\"", "\"Relájate\", dice. \"Sé tú mismo y háblales de tu experiencia.\"", {"relax": "relájate", "she": "ella", "says": "dice", "just": "simplemente", "be yourself": "sé tú mismo", "be": "sé (ser)", "yourself": "tú mismo", "and": "y", "tell them about": "háblales de", "tell": "decir / contar", "them": "les (a ellos)", "about": "de / sobre", "your": "tu", "experience": "experiencia"}],
+    ["\"What if they ask me something I don't know?\"", "\"¿Y si me preguntan algo que no sé?\"", {"what if": "¿y si…?", "they": "ellos", "ask": "preguntan", "me": "me", "something": "algo", "i don't know": "no sé", "don't know": "no sé", "don't": "no", "know": "saber"}],
+    ["\"Then be honest. Nobody expects you to know everything.\"", "\"Entonces sé sincero. Nadie espera que lo sepas todo.\"", {"then": "entonces", "be honest": "sé sincero", "be": "sé (ser)", "honest": "sincero", "nobody": "nadie", "expects": "espera", "you to know": "que (tú) sepas", "you": "tú", "know": "saber", "everything": "todo"}],
+    ["The next morning, Jake arrives early and takes a deep breath.", "A la mañana siguiente, Jake llega temprano y respira hondo.", {"the next morning": "a la mañana siguiente", "next": "siguiente", "morning": "mañana", "arrives": "llega", "early": "temprano", "and": "y", "takes a deep breath": "respira hondo", "takes": "toma", "deep": "profunda / hondo", "breath": "respiración"}],
+    ["The interview goes better than he expected.", "La entrevista sale mejor de lo que esperaba.", {"the": "la", "interview": "entrevista", "goes": "sale / va", "better than": "mejor de lo que", "better": "mejor", "he expected": "(él) esperaba", "expected": "esperaba"}],
+    ["Two days later, he gets an email: they want him for the job!", "Dos días después, le llega un correo: ¡le quieren para el puesto!", {"two days later": "dos días después", "two": "dos", "days": "días", "later": "después", "he gets": "le llega (recibe)", "gets": "recibe", "an": "un", "email": "correo electrónico", "they want": "quieren", "they": "ellos", "want": "quieren", "him": "le (a él)", "for": "para", "the job": "el puesto", "job": "puesto / trabajo"}],
+    ["He calls Anna immediately. \"I got it! Thank you for the advice.\"", "Llama a Anna inmediatamente. \"¡Me lo han dado! Gracias por el consejo.\"", {"he calls": "llama a", "calls": "llama", "immediately": "inmediatamente", "i got it": "¡lo conseguí! / ¡me lo han dado!", "got": "conseguí", "thank you": "gracias", "for": "por", "the": "el", "advice": "consejo"}],
   ],
-  glosario: { "interview": "entrevista", "honest": "sincero", "nobody": "nadie", "deep": "profundo", "breath": "respiración", "email": "correo electrónico", "yourself": "tú mismo", "six": "seis", "check": "comprobar" },
-};}
-
-function EJEMPLO(){ return {
-  t: "Jake wants coffee",
-  texto: [
-    ["It is morning. Jake is very tired.", "Es por la mañana. Jake está muy cansado."],
-    ["He wants a coffee.", "Quiere un café."],
-    ["He sees a small shop near the house.", "Ve una tienda pequeña cerca de la casa."],
-    ["Anna works there.", "Anna trabaja allí."],
-    ["\"Hello, Jake! How are you?\"", "\"¡Hola, Jake! ¿Cómo estás?\""],
-    ["\"I am very tired,\" Jake says.", "\"Estoy muy cansado\", dice Jake."],
-    ["\"A coffee, please. A big coffee.\"", "\"Un café, por favor. Un café grande.\""],
-    ["Anna makes a very big coffee.", "Anna prepara un café muy grande."],
-    ["It is too big!", "¡Es demasiado grande!"],
-    ["Jake drinks the coffee. Now he is happy.", "Jake se bebe el café. Ahora está contento."],
-    ["\"Thank you, Anna!\"", "\"¡Gracias, Anna!\""],
-    ["\"It is a good day,\" Anna says.", "\"Es un buen día\", dice Anna."],
-  ],
-  audio: "",
 };}
 
 window.RETO = {
@@ -112,7 +109,9 @@ window.RETO = {
   // Cada nivel empieza en un punto distinto de la lista ("desdeHistoria" en las rutas):
   //   Desde cero → historia 1 el día 1 · Base → historia 13 el día 1 · Soltura → historia 25 el día 1.
   //   Así la historia del día 25 de "Desde cero" es la del día 1 de "Soltura" (se reciclan).
-  // Formato: { t: "Título", texto: [ ["Frase en inglés.", "Su traducción."], ... ],
+  // Formato: { t: "Título", texto: [ ["Frase en inglés.", "Su traducción.", { "palabra": "significado en ESTA frase" }], ... ],
+  //   El tercer elemento es el glosario de la frase: lo que sale al tocar una palabra, según el contexto.
+  //   Admite expresiones ("job interview") y "palabra#2" para la segunda vez que aparece en la frase.
   //            glosario: { "palabra": "significado" } (opcional, para palabras que no estén en las tarjetas),
   //            audio: "" (opcional, .mp3), min: 4 (opcional; si no, se calcula solo) }
   // AHORA: 3 historias de ejemplo repetidas para ver la diferencia entre niveles. Cámbialas por las tuyas.
