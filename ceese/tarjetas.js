@@ -54,7 +54,8 @@ const css=`
 .tj-back{margin-top:22px;padding-top:24px;border-top:1px solid var(--rule);width:100%}
 .tj-es{font-size:clamp(22px,3vw,28px);font-weight:500;margin:0;letter-spacing:-.01em}
 .tj-tr{font-size:15px;font-weight:300;color:var(--mute);margin:10px 0 0}
-.tj-err{margin-top:18px;font-size:12.5px;font-weight:300;color:var(--mute);padding:6px}
+.tj-err{position:absolute;left:clamp(22px,6vw,72px);bottom:max(6px,env(safe-area-inset-bottom));font-size:13px;font-weight:300;letter-spacing:.03em;color:var(--mute);padding:10px 0}
+.tj{padding-bottom:max(46px,calc(env(safe-area-inset-bottom) + 40px))!important}
 .tj-err:hover{color:var(--ink)}
 .tj-foot{max-width:620px;width:100%;margin:0 auto}
 .tj-foot{height:58px;display:flex;align-items:center;justify-content:center}
@@ -156,7 +157,7 @@ function renderCard(){
   // Todo ocupa su sitio desde el principio: al revelar, nada se mueve.
   card.innerHTML='<p class="tj-en"></p><button type="button" class="tj-say" aria-label="Escuchar">'+I.say+'</button>'+
     '<div class="tj-slot">'+(c.ej?'<button type="button" class="tj-hint">Ver pista</button><p class="tj-ej tj-off"></p>':'')+'</div>'+
-    '<div class="tj-back tj-off"><p class="tj-es"></p><p class="tj-tr"></p><button type="button" class="tj-err">¿Algún error?</button></div>';
+    '<div class="tj-back tj-off"><p class="tj-es"></p><p class="tj-tr"></p></div>';
   card.querySelector(".tj-en").textContent=c.en;
   card.querySelector(".tj-say").onclick=()=>say(c.en);
   if(c.ej){
@@ -166,7 +167,7 @@ function renderCard(){
   }
   card.querySelector(".tj-es").textContent=c.es;
   card.querySelector(".tj-tr").textContent=c.ejEs||"";
-  card.querySelector(".tj-err").onclick=()=>{ if(!window.reportarError) return; setPaused(true);
+  el.querySelector(".tj-err").onclick=()=>{ if(!window.reportarError) return; setPaused(true);
     reportarError("Tarjeta: "+c.en+" → "+c.es+(c.ej?" ("+c.ej+" → "+c.ejEs+")":"")) };
   const foot=el.querySelector(".tj-foot");
   foot.innerHTML='<button type="button" class="tj-show">Mostrar respuesta</button>';
@@ -228,7 +229,7 @@ function open({ruta,dia,minutos,onComplete,onClose}){
   save();
   S={q:buildQueue(ruta,dia),rest:D.hoy.rest,paused:false,ended:false,last:Date.now(),onComplete,onClose};
   el.innerHTML='<div class="tj-top"><button type="button" class="tj-x">← Salir</button><div class="tj-clock"><span class="tj-time"></span><button type="button" class="tj-pp" aria-label="Pausar">'+I.pause+'</button></div></div>'+
-    '<p class="tj-count"></p><div class="tj-card"></div><div class="tj-pause" hidden><p>En pausa</p><span>Pulsa ▶ para seguir</span></div><div class="tj-foot"></div>';
+    '<p class="tj-count"></p><div class="tj-card"></div><div class="tj-pause" hidden><p>En pausa</p><span>Pulsa ▶ para seguir</span></div><div class="tj-foot"></div><button type="button" class="tj-err">¿Algún error?</button>';
   el.querySelector(".tj-x").onclick=close;
   el.querySelector(".tj-pp").onclick=()=>setPaused(!S.paused);
   el.querySelector(".tj-time").textContent=fmt(S.rest);

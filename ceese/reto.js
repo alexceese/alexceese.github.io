@@ -131,6 +131,41 @@ window.RETO = {
 
   // La frase que se ve cada día. Los días especiales tienen la suya;
   // el resto va rotando por la lista "frases".
+  // ÁNIMO: la frase del inicio, encima de la cuadrícula. Una por cada día completado (0 = aún no ha empezado).
+  animos: [
+    "Hoy empieza todo.",                          // 0
+    "Primer día hecho. Mañana, más.",             // 1
+    "Dos de dos. Así se hace.",                   // 2
+    "Tres días seguidos. Esto va en serio.",      // 3
+    "Ya no es casualidad.",                       // 4
+    "Cinco días. Ni tan mal, ¿eh?",               // 5
+    "Mañana cumples una semana.",                 // 6
+    "Una semana. Lo estás haciendo de puta madre.", // 7
+    "Lo más difícil ya lo hiciste: empezar.",     // 8
+    "Tu oído ya no es el mismo.",                 // 9
+    "Diez días. Un tercio del reto.",             // 10
+    "Si hoy cuesta, haz lo mínimo. Pero hazlo.",  // 11
+    "Vas mejor de lo que crees.",                 // 12
+    "Casi dos semanas. Qué crack.",               // 13
+    "Dos semanas. Mañana llegas a la mitad.",     // 14
+    "Ya solo te queda la mitad.",                 // 15
+    "A partir de aquí, cuesta abajo.",            // 16
+    "Mucha gente ya lo habría dejado. Tú no.",    // 17
+    "Esto ya es costumbre.",                      // 18
+    "Cada día entiendes un poco más.",            // 19
+    "Veinte días. Te quedan diez.",               // 20
+    "Tres semanas. Eres una máquina.",            // 21
+    "Ocho días. Ya lo hueles.",                   // 22
+    "Una semana y lo tienes.",                    // 23
+    "Que no se te escape ahora.",                 // 24
+    "Cinco días. Aprieta.",                       // 25
+    "Cuatro. No aflojes.",                        // 26
+    "Tres días. Ya casi.",                        // 27
+    "Dos días. Esto está hecho.",                 // 28
+    "Mañana es el último. A por ello.",           // 29
+    "30 días. Enorme.",                           // 30
+  ],
+
   especiales: {
     1:  "Hoy solo empiezas.",
     2:  "Volver también cuenta.",

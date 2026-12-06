@@ -87,7 +87,8 @@ h2{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.15;le
 .help b{font-weight:500;color:var(--ink)}
 
 /* Progreso */
-.grid{display:grid;grid-template-columns:repeat(10,18px);gap:6px;justify-content:center;margin:44px 0 0}
+.grid{display:grid;grid-template-columns:repeat(10,18px);gap:6px;justify-content:center;margin:26px 0 0}
+.animo{margin:22px 0 0;color:var(--mute);min-height:1.4em}
 .cell{width:18px;height:18px;border-radius:3px;background:#f0f0f0;border:0;padding:0;transition:transform .2s}
 .cell.on{cursor:pointer}.cell.on:hover{transform:scale(1.2)}
 .cell.l1{background:#cfcfcf}.cell.l2{background:#9d9d9d}.cell.l3{background:#5e5e5e}.cell.l4{background:#1d1d1d}
@@ -135,7 +136,7 @@ textarea:focus{border-color:var(--mute)}
 .sr-word b{font-weight:500;color:var(--ink)}
 .sr-all p{font-size:clamp(19px,2.1vw,22px);line-height:1.6;margin:0 0 1.2em;cursor:pointer;transition:opacity .3s}
 .sr-all p:hover{opacity:.6}
-.sr-err{display:block;margin:28px auto 0;font-size:13px;font-weight:300;color:var(--mute);padding:8px}
+.sr-err{position:fixed;left:clamp(18px,3vw,34px);bottom:max(10px,env(safe-area-inset-bottom));font-size:13px;font-weight:300;letter-spacing:.03em;color:var(--mute);padding:12px 0}
 .sr-err:hover{color:var(--ink)}
 /* Pantallas anchas (portátil): frases más largas, en menos líneas */
 @media (min-width:900px) and (min-aspect-ratio:4/3){
@@ -212,6 +213,7 @@ textarea:focus{border-color:var(--mute)}
 <!-- 3 · Inicio: cuadrícula del reto -->
 <section class="screen center" id="s-home" hidden>
   <h1 class="rtitle">30 días de inglés.</h1>
+  <p class="quote animo" id="hAnimo"></p>
   <div class="grid" id="grid" aria-label="Días del reto"></div>
   <div class="stats" id="stats"></div>
   <p class="hnote" id="hNote" hidden></p>
@@ -329,11 +331,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=13"></script>
-<script src="mazo-basico.js?v=13"></script>
-<script src="mazo-phrasal.js?v=13"></script>
-<script src="mazo-intermedio.js?v=13"></script>
-<script src="tarjetas.js?v=13"></script>
+<script src="reto.js?v=14"></script>
+<script src="mazo-basico.js?v=14"></script>
+<script src="mazo-phrasal.js?v=14"></script>
+<script src="mazo-intermedio.js?v=14"></script>
+<script src="tarjetas.js?v=14"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -395,6 +397,7 @@ function home(){
     if(d===cur&&!hoyHecho&&!fin) c.classList.add("now");
     g.appendChild(c);
   }
+  const A=R.animos||[]; $("hAnimo").textContent=A[Math.min(S.hechos,A.length-1)]||"";
   const vistas=window.Tarjetas?Tarjetas.vistas():0;
   const mins=Object.values(S.mins||{}).reduce((a,b)=>a+b,0);
   const tm=mins<60?mins+"<small> min</small>":Math.floor(mins/60)+"<small> h</small> "+(mins%60)+"<small> min</small>";
