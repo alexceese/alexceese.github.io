@@ -122,6 +122,10 @@ window.RETO = {
   //  - email: tu dirección (se abre la app de correo del alumno con el mensaje escrito)
   buzon: { formspree: "https://formspree.io/f/mrpkgylw", email: "" },
 
+  // DONACIONES: tu página de Ko-fi. El botón sale en el inicio al completar estos días, y siempre en Ajustes.
+  donar: "https://ko-fi.com/ceese",
+  donarDias: [30],
+
   // Premio: el último día, la única palabra nueva de las tarjetas es el código (como una palabra más).
   // Al terminar el día, el inicio revela que esa palabra abre una entrada de tu blog.
   // id = el id de la entrada en entradas.js ; codigo = su código de 4 caracteres

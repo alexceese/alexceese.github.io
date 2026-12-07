@@ -224,6 +224,10 @@ textarea:focus{border-color:var(--mute)}
     <div class="code" id="gCode"></div>
     <a class="go" id="gLink" href="#" style="margin-top:0">Leerla</a>
   </div>
+  <div class="gift" id="donate" hidden>
+    <p class="mute" style="margin:0 0 6px;font-size:15px;max-width:340px;line-height:1.6">Si el reto te ha servido, invítame a un café y me ayudas a seguir creando.</p>
+    <a class="go" id="dLink" href="#" target="_blank" rel="noopener" style="margin-top:10px">Invitar a un café ☕</a>
+  </div>
   <button type="button" class="go installBtn" hidden style="margin-top:22px;border-color:transparent;color:var(--mute);font-size:14px">Añadir a la pantalla de inicio</button>
 </section>
 
@@ -263,6 +267,7 @@ textarea:focus{border-color:var(--mute)}
       <li><button type="button" id="setGifts" hidden><b>Mis entradas desbloqueadas</b><span id="setGiftsN"></span></button></li>
       <li><button type="button" class="installBtn" hidden><b>Añadir a la pantalla de inicio</b><span>Ábrelo como una app, sin buscar el enlace.</span></button></li>
       <li><button type="button" id="setFeed"><b>Quejas y sugerencias</b><span>Tu opinión mejora el curso.</span></button></li>
+      <li><button type="button" id="setDonate"><b>Invitar a un café ☕</b><span>Si te está sirviendo, ayúdame a seguir creando.</span></button></li>
       <li><button type="button" id="setReset"><b>Empezar de nuevo</b><span>Borra el progreso de este dispositivo.</span></button></li>
     </ul>
     <button class="go" type="button" id="closeSet">Volver</button>
@@ -332,11 +337,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=14"></script>
-<script src="mazo-basico.js?v=14"></script>
-<script src="mazo-phrasal.js?v=14"></script>
-<script src="mazo-intermedio.js?v=14"></script>
-<script src="tarjetas.js?v=14"></script>
+<script src="reto.js?v=15"></script>
+<script src="mazo-basico.js?v=15"></script>
+<script src="mazo-phrasal.js?v=15"></script>
+<script src="mazo-intermedio.js?v=15"></script>
+<script src="tarjetas.js?v=15"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -407,6 +412,8 @@ function home(){
   if(fin){ note.hidden=false; note.textContent=R.especiales[N]||"Reto completado."; go.textContent="Ver el último día"; go.onclick=()=>openDay(S.hechos,true) }
   else if(hoyHecho){ note.hidden=false; note.textContent="Día "+S.hechos+" completado. Vuelve mañana."; go.textContent="Ver el día"; go.onclick=()=>openDay(S.hechos,true) }
   else { note.hidden=true; go.textContent="Día "+cur+" →"; go.onclick=()=>openDay(cur,false) }
+  const dn=$("donate"); dn.hidden=!(R.donar&&hoyHecho&&(R.donarDias||[N]).includes(S.hechos));
+  if(R.donar){$("dLink").href=R.donar;$("dLink").onclick=()=>ev("reto/donar","Clic en donar")}
   const p=R.premios[S.hechos], gf=$("gift");
   if(hoyHecho&&p&&p.codigo){
     gf.hidden=false;
@@ -671,6 +678,8 @@ function openSettings(){
   panel("setMain"); sheet.hidden=false;
 }
 $("openSet").onclick=openSettings;
+$("setDonate").onclick=()=>{if(R.donar){ev("reto/donar","Clic en donar (ajustes)");window.open(R.donar,"_blank","noopener")}};
+$("setDonate").closest("li").hidden=!R.donar;
 $("closeSet").onclick=()=>sheet.hidden=true;
 $("setLevel").onclick=()=>{sheet.hidden=true;show("s-level")};
 $("setReset").onclick=()=>{
