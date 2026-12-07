@@ -264,7 +264,6 @@ textarea:focus{border-color:var(--mute)}
     <ul class="opts">
       <li><button type="button" id="setLevel"><b>Cambiar de nivel</b><span id="setLevelNow"></span></button></li>
       <li><button type="button" id="setMove"><b>Llevar mi progreso a otro móvil</b><span>Con un código corto.</span></button></li>
-      <li><button type="button" id="setGifts" hidden><b>Mis entradas desbloqueadas</b><span id="setGiftsN"></span></button></li>
       <li><button type="button" class="installBtn" hidden><b>Añadir a la pantalla de inicio</b><span>Ábrelo como una app, sin buscar el enlace.</span></button></li>
       <li><button type="button" id="setFeed"><b>Quejas y sugerencias</b><span>Tu opinión mejora el curso.</span></button></li>
       <li><button type="button" id="setDonate"><b>Invitar a un café ☕</b><span>Si te está sirviendo, ayúdame a seguir creando.</span></button></li>
@@ -318,11 +317,6 @@ textarea:focus{border-color:var(--mute)}
       <button class="go" type="button" id="feedBack2" style="border-color:transparent;color:var(--mute)">Volver</button>
     </div>
   </div>
-  <div id="setGiftList" hidden>
-    <h2>Entradas desbloqueadas</h2>
-    <ul class="opts" id="giftList"></ul>
-    <button class="go" type="button" id="giftBack">Volver</button>
-  </div>
 </div>
 
 <!-- Si algo falla al cargar, mostrar un aviso con un botón que limpia la copia guardada y recarga -->
@@ -337,11 +331,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=16"></script>
-<script src="mazo-basico.js?v=16"></script>
-<script src="mazo-phrasal.js?v=16"></script>
-<script src="mazo-intermedio.js?v=16"></script>
-<script src="tarjetas.js?v=16"></script>
+<script src="reto.js?v=17"></script>
+<script src="mazo-basico.js?v=17"></script>
+<script src="mazo-phrasal.js?v=17"></script>
+<script src="mazo-intermedio.js?v=17"></script>
+<script src="tarjetas.js?v=17"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -670,11 +664,9 @@ $("levels").addEventListener("click",e=>{
 
 /* Ajustes */
 const sheet=$("sheet");
-const panel=id=>["setMain","setCode","setGiftList","setInstall","setFeedPick","setFeedWrite"].forEach(p=>$(p).hidden=p!==id);
+const panel=id=>["setMain","setCode","setInstall","setFeedPick","setFeedWrite"].forEach(p=>$(p).hidden=p!==id);
 function openSettings(){
   $("setLevelNow").textContent="Ahora: "+(S.ruta?R.rutas[S.ruta].nombre:"—");
-  const got=Object.keys(R.premios).filter(k=>S.hechos>=+k&&R.premios[k].codigo);
-  $("setGifts").hidden=!got.length; $("setGiftsN").textContent=got.length+" de 3";
   panel("setMain"); sheet.hidden=false;
 }
 $("openSet").onclick=openSettings;
@@ -701,19 +693,6 @@ $("codeIn").addEventListener("input",e=>{
   setTimeout(()=>{sheet.hidden=true;render()},900);
 });
 $("codeBack").onclick=()=>panel("setMain");
-$("setGifts").onclick=()=>{
-  const ul=$("giftList");ul.innerHTML="";
-  Object.keys(R.premios).forEach(k=>{
-    const p=R.premios[k]; if(S.hechos<+k||!p.codigo) return;
-    const li=document.createElement("li");
-    li.innerHTML='<button type="button"><b></b><span></span></button>';
-    li.querySelector("b").textContent="Día "+k+" · código "+p.codigo.toUpperCase();
-    li.querySelector("span").textContent="Abrir en Dilo, Alex.";
-    li.querySelector("button").onclick=()=>location.href=R.blog+(p.id?"#e-"+p.id:"");
-    ul.appendChild(li);
-  });
-  panel("setGiftList");
-};
 addEventListener("keydown",e=>{if(e.key==="Escape"){sheet.hidden=true;closeViewer()}});
 
 /* Añadir a la pantalla de inicio */
