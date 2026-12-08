@@ -130,7 +130,7 @@ window.RETO = {
   // Pon en "texto" solo ofertas confirmadas por Praktika (descuentos, prueba gratis...).
   praktika: {
     url: "https://try.praktika.ai/?via=ceese-web",
-    dias: [1, 15, 30],
+    dias: [1, 14, 29],
     texto: "Practica hablando con una IA que te corrige al momento.",
   },
 
