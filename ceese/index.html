@@ -115,7 +115,7 @@ textarea:focus{border-color:var(--mute)}
 .pop-box{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:30px 28px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.06);animation:in .4s ease both}
 .pop-t{margin:0;font-size:18px;font-weight:500}
 .pop-p{margin:10px 0 0;font-size:15px;font-weight:300;color:var(--mute);line-height:1.55}
-.pop .go{display:inline-block;margin-top:18px}
+.pop .go{display:inline-block;margin-top:18px;border-bottom:0;font-weight:500}
 .pop-later{display:block;margin:14px auto 0;font-size:14px;font-weight:300;color:var(--mute);padding:8px}
 .pop-later:hover{color:var(--ink)}
 .pop-note{margin:6px 0 0;font-size:11px;color:#b5b5b5}
@@ -251,7 +251,6 @@ textarea:focus{border-color:var(--mute)}
     <p class="pop-p" id="pText"></p>
     <a class="go" id="pLink" href="#" target="_blank" rel="noopener sponsored">Probar Praktika</a>
     <button type="button" class="pop-later" id="pLater">Más tarde</button>
-    <p class="pop-note">Enlace de afiliado</p>
   </div>
 </div>
 
@@ -356,11 +355,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=23"></script>
-<script src="mazo-basico.js?v=23"></script>
-<script src="mazo-phrasal.js?v=23"></script>
-<script src="mazo-intermedio.js?v=23"></script>
-<script src="tarjetas.js?v=23"></script>
+<script src="reto.js?v=24"></script>
+<script src="mazo-basico.js?v=24"></script>
+<script src="mazo-phrasal.js?v=24"></script>
+<script src="mazo-intermedio.js?v=24"></script>
+<script src="tarjetas.js?v=24"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
