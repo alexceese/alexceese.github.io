@@ -355,11 +355,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=25"></script>
-<script src="mazo-basico.js?v=25"></script>
-<script src="mazo-phrasal.js?v=25"></script>
-<script src="mazo-intermedio.js?v=25"></script>
-<script src="tarjetas.js?v=25"></script>
+<script src="reto.js?v=26"></script>
+<script src="mazo-basico.js?v=26"></script>
+<script src="mazo-phrasal.js?v=26"></script>
+<script src="mazo-intermedio.js?v=26"></script>
+<script src="tarjetas.js?v=26"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
