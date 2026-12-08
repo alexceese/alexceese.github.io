@@ -109,6 +109,16 @@ textarea:focus{border-color:var(--mute)}
 .code{display:flex;gap:10px;margin:16px 0 18px;justify-content:center}
 .code i{font-style:normal;width:48px;height:58px;display:grid;place-items:center;border:1px solid var(--rule);font-size:24px;font-weight:300;text-transform:uppercase}
 
+/* Ventana emergente */
+.pop{position:fixed;inset:0;z-index:11;background:rgba(255,255,255,.82);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px}
+.pop[hidden]{display:none}
+.pop-box{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:30px 28px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.06);animation:in .4s ease both}
+.pop-t{margin:0;font-size:18px;font-weight:500}
+.pop-p{margin:10px 0 0;font-size:15px;font-weight:300;color:var(--mute);line-height:1.55}
+.pop .go{display:inline-block;margin-top:18px}
+.pop-later{display:block;margin:14px auto 0;font-size:14px;font-weight:300;color:var(--mute);padding:8px}
+.pop-later:hover{color:var(--ink)}
+.pop-note{margin:6px 0 0;font-size:11px;color:#b5b5b5}
 /* Visor */
 .viewer{position:fixed;inset:0;background:var(--bg);z-index:9;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) clamp(22px,6vw,72px) 60px}
 .viewer[hidden]{display:none}
@@ -227,18 +237,23 @@ textarea:focus{border-color:var(--mute)}
     <div class="code" id="gCode"></div>
     <a class="go" id="gLink" href="#" style="margin-top:0">Leerla</a>
   </div>
-  <div class="gift" id="promo" hidden>
-    <p style="margin:0;font-size:16px;font-weight:500">¿Te has quedado con ganas de más?</p>
-    <p class="mute" id="pText" style="margin:8px 0 6px;font-size:15px;max-width:340px;line-height:1.6"></p>
-    <a class="go" id="pLink" href="#" target="_blank" rel="noopener sponsored" style="margin-top:10px">Probar Praktika</a>
-    <p class="mute" style="margin:14px 0 0;font-size:12px">Enlace de afiliado: si te suscribes, Alex recibe una comisión.</p>
-  </div>
   <div class="gift" id="donate" hidden>
     <p class="mute" style="margin:0 0 6px;font-size:15px;max-width:340px;line-height:1.6">Si el reto te ha servido, invítame a un café y me ayudas a seguir creando.</p>
     <a class="go" id="dLink" href="#" target="_blank" rel="noopener" style="margin-top:10px">Invitar a un café ☕</a>
   </div>
   <button type="button" class="go installBtn" hidden style="margin-top:22px;border-color:transparent;color:var(--mute);font-size:14px">Añadir a la pantalla de inicio</button>
 </section>
+
+<!-- Ventana: sugerencia de Praktika (se puede cerrar) -->
+<div class="pop" id="promo" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="pop-box">
+    <p class="pop-t" id="pTitle">¿Te has quedado con ganas de más?</p>
+    <p class="pop-p" id="pText"></p>
+    <a class="go" id="pLink" href="#" target="_blank" rel="noopener sponsored">Probar Praktika</a>
+    <button type="button" class="pop-later" id="pLater">Más tarde</button>
+    <p class="pop-note">Enlace de afiliado</p>
+  </div>
+</div>
 
 <footer class="foot">
   <span class="by">creado por <a href="https://www.youtube.com/" id="toChannel" target="_blank" rel="noopener">Ceese</a></span>
@@ -340,11 +355,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=19"></script>
-<script src="mazo-basico.js?v=19"></script>
-<script src="mazo-phrasal.js?v=19"></script>
-<script src="mazo-intermedio.js?v=19"></script>
-<script src="tarjetas.js?v=19"></script>
+<script src="reto.js?v=20"></script>
+<script src="mazo-basico.js?v=20"></script>
+<script src="mazo-phrasal.js?v=20"></script>
+<script src="mazo-intermedio.js?v=20"></script>
+<script src="tarjetas.js?v=20"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -412,12 +427,18 @@ function home(){
   const tm=mins<60?mins+"<small> min</small>":Math.floor(mins/60)+"<small> h</small> "+(mins%60)+"<small> min</small>";
   $("stats").innerHTML='<div><b>'+S.hechos+'</b><span>días de '+N+'</span></div><div><b>'+vistas+'</b><span>palabras</span></div><div><b>'+tm+'</b><span>invertidos</span></div>';
   const note=$("hNote"), go=$("hGo");
-  if(fin){ note.hidden=false; note.textContent=R.especiales[N]||"Reto completado."; go.textContent="Ver el último día"; go.onclick=()=>openDay(S.hechos,true) }
-  else if(hoyHecho){ note.hidden=false; note.textContent="Día "+S.hechos+" completado. Vuelve mañana."; go.textContent="Ver el día"; go.onclick=()=>openDay(S.hechos,true) }
+  if(fin){ note.hidden=true; go.textContent="Ver el último día"; go.onclick=()=>openDay(S.hechos,true) }
+  else if(hoyHecho){ note.hidden=true; go.textContent="Ver el día"; go.onclick=()=>openDay(S.hechos,true) }
   else { note.hidden=true; go.textContent="Día "+cur+" →"; go.onclick=()=>openDay(cur,false) }
+  // Praktika: ventana que sale una vez en los días indicados; "Más tarde" la cierra hasta el siguiente
   const P=R.praktika||{}, pm=$("promo");
-  pm.hidden=!(P.url&&hoyHecho&&(P.dias||[1]).includes(S.hechos));
-  if(P.url){$("pLink").href=P.url;$("pText").textContent=P.texto||"";$("pLink").onclick=()=>ev("reto/praktika","Clic en Praktika")}
+  if(P.url&&hoyHecho&&(P.dias||[1]).includes(S.hechos)&&!(S.promoVisto||[]).includes(S.hechos)){
+    $("pLink").href=P.url; $("pText").textContent=P.texto||"";
+    const cerrar=()=>{pm.hidden=true;S.promoVisto=(S.promoVisto||[]).concat(S.hechos);save()};
+    $("pLink").onclick=()=>{ev("reto/praktika","Clic en Praktika");cerrar()};
+    $("pLater").onclick=()=>{ev("reto/praktika-luego","Praktika: más tarde");cerrar()};
+    setTimeout(()=>{if(!$("s-home").hidden)pm.hidden=false},900);
+  } else pm.hidden=true;
   const dn=$("donate"); dn.hidden=!(R.donar&&hoyHecho&&(R.donarDias||[N]).includes(S.hechos));
   if(R.donar){$("dLink").href=R.donar;$("dLink").onclick=()=>ev("reto/donar","Clic en donar")}
   const p=R.premios[S.hechos], gf=$("gift");

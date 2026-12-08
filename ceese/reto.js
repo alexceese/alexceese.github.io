@@ -126,12 +126,12 @@ window.RETO = {
   donar: "https://ko-fi.com/ceese",
   donarDias: [15, 30],
 
-  // PRAKTIKA (afiliado): sale en el inicio al completar estos días.
+  // PRAKTIKA (afiliado): ventana que sale al completar estos días. "Más tarde" la cierra hasta el siguiente.
   // Pon en "texto" solo ofertas confirmadas por Praktika (descuentos, prueba gratis...).
   praktika: {
     url: "https://try.praktika.ai/?via=ceese-web",
-    dias: [1],
-    texto: "Practica hablando con una IA que te corrige al momento, sin vergüenza a equivocarte.",
+    dias: [1, 5],
+    texto: "Practica hablando con una IA que te corrige al momento.",
   },
 
   // Premio: el último día, la única palabra nueva de las tarjetas es el código (como una palabra más).
