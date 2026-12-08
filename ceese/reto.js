@@ -131,7 +131,15 @@ window.RETO = {
   praktika: {
     url: "https://try.praktika.ai/?via=ceese-web",
     dias: [1, 14, 29],
-    texto: "Practica hablando con una IA que te corrige al momento.",
+    // Un mensaje distinto para cada día: t = título, p = texto
+    mensajes: {
+      1:  { t: "¿Te has quedado con ganas de más?",
+            p: "Practica hablando con una IA que te corrige al momento. Es gratis, y si te suscribes con este enlace tienes un 50% de descuento." },
+      14: { t: "Ya entiendes más. ¿Y si lo dices en voz alta?",
+            p: "Habla 5 minutos al día con la IA de Praktika. Gratis, y con un 50% de descuento si te suscribes desde aquí." },
+      29: { t: "Mañana terminas. ¿Y después qué?",
+            p: "Sigue soltándote hablando con Praktika. Puedes usarla gratis, o suscribirte con un 50% de descuento con este enlace." },
+    },
   },
 
   // Premio: el último día, la única palabra nueva de las tarjetas es el código (como una palabra más).

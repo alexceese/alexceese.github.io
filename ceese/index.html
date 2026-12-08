@@ -290,7 +290,7 @@ textarea:focus{border-color:var(--mute)}
       <li><button type="button" id="setMove"><b>Llevar mi progreso a otro móvil</b><span>Con un código corto.</span></button></li>
       <li><button type="button" class="installBtn" hidden><b>Añadir a la pantalla de inicio</b><span>Ábrelo como una app, sin buscar el enlace.</span></button></li>
       <li><button type="button" id="setFeed"><b>Quejas y sugerencias</b><span>Tu opinión mejora el curso.</span></button></li>
-      <li><button type="button" id="setPrak"><b>Practicar hablando</b><span>Con Praktika, una IA que te corrige. Enlace de afiliado.</span></button></li>
+      <li><button type="button" id="setPrak"><b>Practicar hablando</b><span>Con Praktika, gratis. Con mi enlace, 50% de descuento si te suscribes.</span></button></li>
       <li><button type="button" id="setDonate"><b>Invitar a un café ☕</b><span>Si te está sirviendo, ayúdame a seguir creando.</span></button></li>
       <li><button type="button" id="setReset"><b>Empezar de nuevo</b><span>Borra el progreso de este dispositivo.</span></button></li>
     </ul>
@@ -356,11 +356,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=22"></script>
-<script src="mazo-basico.js?v=22"></script>
-<script src="mazo-phrasal.js?v=22"></script>
-<script src="mazo-intermedio.js?v=22"></script>
-<script src="tarjetas.js?v=22"></script>
+<script src="reto.js?v=23"></script>
+<script src="mazo-basico.js?v=23"></script>
+<script src="mazo-phrasal.js?v=23"></script>
+<script src="mazo-intermedio.js?v=23"></script>
+<script src="tarjetas.js?v=23"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -434,7 +434,8 @@ function home(){
   // Praktika: ventana que sale una vez en los días indicados; "Más tarde" la cierra hasta el siguiente
   const P=R.praktika||{}, pm=$("promo");
   if(P.url&&hoyHecho&&(P.dias||[1]).includes(S.hechos)&&!(S.promoVisto||[]).includes(S.hechos)){
-    $("pLink").href=P.url; $("pText").textContent=P.texto||"";
+    const M=(P.mensajes&&P.mensajes[S.hechos])||{};
+    $("pLink").href=P.url; $("pTitle").textContent=M.t||"¿Te has quedado con ganas de más?"; $("pText").textContent=M.p||P.texto||"";
     const cerrar=()=>{pm.hidden=true;S.promoVisto=(S.promoVisto||[]).concat(S.hechos);save()};
     $("pLink").onclick=()=>{ev("reto/praktika","Clic en Praktika");cerrar()};
     $("pLater").onclick=()=>{ev("reto/praktika-luego","Praktika: más tarde");cerrar()};
