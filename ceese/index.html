@@ -290,6 +290,7 @@ textarea:focus{border-color:var(--mute)}
       <li><button type="button" id="setMove"><b>Llevar mi progreso a otro móvil</b><span>Con un código corto.</span></button></li>
       <li><button type="button" class="installBtn" hidden><b>Añadir a la pantalla de inicio</b><span>Ábrelo como una app, sin buscar el enlace.</span></button></li>
       <li><button type="button" id="setFeed"><b>Quejas y sugerencias</b><span>Tu opinión mejora el curso.</span></button></li>
+      <li><button type="button" id="setPrak"><b>Practicar hablando</b><span>Con Praktika, una IA que te corrige. Enlace de afiliado.</span></button></li>
       <li><button type="button" id="setDonate"><b>Invitar a un café ☕</b><span>Si te está sirviendo, ayúdame a seguir creando.</span></button></li>
       <li><button type="button" id="setReset"><b>Empezar de nuevo</b><span>Borra el progreso de este dispositivo.</span></button></li>
     </ul>
@@ -355,11 +356,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=20"></script>
-<script src="mazo-basico.js?v=20"></script>
-<script src="mazo-phrasal.js?v=20"></script>
-<script src="mazo-intermedio.js?v=20"></script>
-<script src="tarjetas.js?v=20"></script>
+<script src="reto.js?v=21"></script>
+<script src="mazo-basico.js?v=21"></script>
+<script src="mazo-phrasal.js?v=21"></script>
+<script src="mazo-intermedio.js?v=21"></script>
+<script src="tarjetas.js?v=21"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -713,6 +714,8 @@ function openSettings(){
   panel("setMain"); sheet.hidden=false;
 }
 $("openSet").onclick=openSettings;
+$("setPrak").onclick=()=>{const P=R.praktika||{};if(P.url){ev("reto/praktika","Clic en Praktika (ajustes)");window.open(P.url,"_blank","noopener")}};
+$("setPrak").closest("li").hidden=!(R.praktika&&R.praktika.url);
 $("setDonate").onclick=()=>{if(R.donar){ev("reto/donar","Clic en donar (ajustes)");window.open(R.donar,"_blank","noopener")}};
 $("setDonate").closest("li").hidden=!R.donar;
 $("closeSet").onclick=()=>sheet.hidden=true;
