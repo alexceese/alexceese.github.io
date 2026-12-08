@@ -227,6 +227,12 @@ textarea:focus{border-color:var(--mute)}
     <div class="code" id="gCode"></div>
     <a class="go" id="gLink" href="#" style="margin-top:0">Leerla</a>
   </div>
+  <div class="gift" id="promo" hidden>
+    <p style="margin:0;font-size:16px;font-weight:500">¿Te has quedado con ganas de más?</p>
+    <p class="mute" id="pText" style="margin:8px 0 6px;font-size:15px;max-width:340px;line-height:1.6"></p>
+    <a class="go" id="pLink" href="#" target="_blank" rel="noopener sponsored" style="margin-top:10px">Probar Praktika</a>
+    <p class="mute" style="margin:14px 0 0;font-size:12px">Enlace de afiliado: si te suscribes, Alex recibe una comisión.</p>
+  </div>
   <div class="gift" id="donate" hidden>
     <p class="mute" style="margin:0 0 6px;font-size:15px;max-width:340px;line-height:1.6">Si el reto te ha servido, invítame a un café y me ayudas a seguir creando.</p>
     <a class="go" id="dLink" href="#" target="_blank" rel="noopener" style="margin-top:10px">Invitar a un café ☕</a>
@@ -334,11 +340,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=18"></script>
-<script src="mazo-basico.js?v=18"></script>
-<script src="mazo-phrasal.js?v=18"></script>
-<script src="mazo-intermedio.js?v=18"></script>
-<script src="tarjetas.js?v=18"></script>
+<script src="reto.js?v=19"></script>
+<script src="mazo-basico.js?v=19"></script>
+<script src="mazo-phrasal.js?v=19"></script>
+<script src="mazo-intermedio.js?v=19"></script>
+<script src="tarjetas.js?v=19"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -409,6 +415,9 @@ function home(){
   if(fin){ note.hidden=false; note.textContent=R.especiales[N]||"Reto completado."; go.textContent="Ver el último día"; go.onclick=()=>openDay(S.hechos,true) }
   else if(hoyHecho){ note.hidden=false; note.textContent="Día "+S.hechos+" completado. Vuelve mañana."; go.textContent="Ver el día"; go.onclick=()=>openDay(S.hechos,true) }
   else { note.hidden=true; go.textContent="Día "+cur+" →"; go.onclick=()=>openDay(cur,false) }
+  const P=R.praktika||{}, pm=$("promo");
+  pm.hidden=!(P.url&&hoyHecho&&(P.dias||[1]).includes(S.hechos));
+  if(P.url){$("pLink").href=P.url;$("pText").textContent=P.texto||"";$("pLink").onclick=()=>ev("reto/praktika","Clic en Praktika")}
   const dn=$("donate"); dn.hidden=!(R.donar&&hoyHecho&&(R.donarDias||[N]).includes(S.hechos));
   if(R.donar){$("dLink").href=R.donar;$("dLink").onclick=()=>ev("reto/donar","Clic en donar")}
   const p=R.premios[S.hechos], gf=$("gift");
