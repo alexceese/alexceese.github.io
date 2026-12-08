@@ -16,7 +16,9 @@ const DAY=()=>{const n=new Date();return Math.floor((n-n.getTimezoneOffset()*600
 /* Mazos → tarjetas con id estable */
 const deck=(arr,p)=>(arr||[]).map((c,i)=>({id:p+i,en:c[0],es:c[1],ej:c[2]||"",ejEs:c[3]||""}));
 const MAZOS={basico:()=>deck(window.MAZO_BASICO,"b"), phrasal:()=>deck(window.MAZO_PHRASAL,"p"), intermedio:()=>deck(window.MAZO_INTERMEDIO,"i")};
-const ALL=()=>Object.values(MAZOS).flatMap(f=>f());
+// Palabras que el alumno guarda desde las minihistorias ("Añadir a mis tarjetas")
+const MIAS=()=>Object.entries((D&&D.u)||{}).map(([id,c])=>Object.assign({id},c));
+const ALL=()=>Object.values(MAZOS).flatMap(f=>f()).concat(MIAS());
 // Orden de las tarjetas nuevas según el nivel: ["basico:45","phrasal"] = básico desde la 46ª, luego phrasal verbs
 const SECUENCIA=ruta=>{
   const r=(window.RETO&&window.RETO.rutas&&window.RETO.rutas[ruta])||{};
@@ -110,7 +112,7 @@ function buildQueue(ruta,dia){
   const pr=PREMIO(dia);
   // Se presenta como una palabra normal: que es el código se descubre al terminar el día, en el inicio.
   const fresh=pr?(D.hoy.nuevas?[]:[{id:"code",en:pr.codigo.toLowerCase(),es:pr.es||"",ej:pr.ej||"",ejEs:pr.ejEs||""}])
-                  :pool.filter(c=>!D.c[c.id]).slice(0,left);
+                  :MIAS().filter(c=>!D.c[c.id]).concat(pool.filter(c=>!D.c[c.id]).slice(0,left));
   // Mezcla: una nueva cada pocos repasos
   const q=[];let i=0,j=0;
   while(i<due.length||j<fresh.length){ if(j<fresh.length&&(q.length%3===0||i>=due.length))q.push(fresh[j++]);else q.push(due[i++]); }
@@ -250,5 +252,9 @@ addEventListener("keydown",e=>{
   else if(!S.shown&&e.key.toLowerCase()==="p"){const h=el.querySelector(".tj-hint");h&&h.click()}
 });
 
-window.Tarjetas={open, hist:()=>{load();return D.hist||{}}, vistas:()=>{load();return Object.keys(D.c).length}, day:DAY, estado:()=>{load();return D.hoy.day===DAY()?D.hoy:{}}, reset:()=>{localStorage.removeItem(KEY)}};
+function addMia(c){load(); D.u=D.u||{}; const id="u:"+c.en.toLowerCase(); if(!D.u[id]){D.u[id]={en:c.en,es:c.es,ej:c.ej||"",ejEs:c.ejEs||""};save()} return id}
+function hasWord(en){load(); const k=en.toLowerCase(); if(D.u&&D.u["u:"+k]) return "mia";
+  const hit=Object.values(MAZOS).flatMap(f=>f()).find(c=>c.en.toLowerCase().replace(/^to /,"").replace(/\s*\(.*\)/,"")===k.replace(/^to /,""));
+  return hit&&D.c[hit.id]?"vista":""}
+window.Tarjetas={open, add:addMia, tiene:hasWord, hist:()=>{load();return D.hist||{}}, vistas:()=>{load();return Object.keys(D.c).length}, day:DAY, estado:()=>{load();return D.hoy.day===DAY()?D.hoy:{}}, reset:()=>{localStorage.removeItem(KEY)}};
 })();

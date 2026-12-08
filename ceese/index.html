@@ -132,7 +132,10 @@ textarea:focus{border-color:var(--mute)}
 .sr-en .w{cursor:pointer;border-radius:3px;transition:background .2s}
 .sr-en .w:hover{background:#f2f2f2}
 .sr-en .w.on{background:#ececec}
-.sr-word{min-height:1.6em;margin:14px 0 0;font-size:15px;font-weight:300;color:var(--mute)}
+.sr-word{min-height:3.2em;margin:14px 0 0;font-size:15px;font-weight:300;color:var(--mute);line-height:1.6}
+.sr-add{font-size:13px;font-weight:400;color:var(--ink);border-bottom:1px solid var(--rule);padding:2px 0;margin-left:10px;white-space:nowrap}
+.sr-add:hover{border-color:var(--ink)}
+.sr-add.ok{color:var(--mute);border:0;cursor:default}
 .sr-word b{font-weight:500;color:var(--ink)}
 .sr-all p{font-size:clamp(19px,2.1vw,22px);line-height:1.6;margin:0 0 1.2em;cursor:pointer;transition:opacity .3s}
 .sr-all p:hover{opacity:.6}
@@ -331,11 +334,11 @@ window.addEventListener("error",function(e){var o=document.getElementById("oops"
 document.getElementById("oopsBtn").onclick=async function(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}
   if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){} location.reload();};
 </script>
-<script src="reto.js?v=17"></script>
-<script src="mazo-basico.js?v=17"></script>
-<script src="mazo-phrasal.js?v=17"></script>
-<script src="mazo-intermedio.js?v=17"></script>
-<script src="tarjetas.js?v=17"></script>
+<script src="reto.js?v=18"></script>
+<script src="mazo-basico.js?v=18"></script>
+<script src="mazo-phrasal.js?v=18"></script>
+<script src="mazo-intermedio.js?v=18"></script>
+<script src="tarjetas.js?v=18"></script>
 <script>
 (()=>{
 const R=window.RETO, $=id=>document.getElementById(id);
@@ -630,6 +633,16 @@ function drawStory(){
     for(let j=r.from;j<r.from+r.len;j++)words[j].classList.add("on");
     pw.innerHTML="";const bb=document.createElement("b");bb.textContent=r.phrase;pw.appendChild(bb);
     pw.appendChild(document.createTextNode(r.es?" — "+r.es:" — sin traducción"));
+    // Guardar la palabra para repasarla en las tarjetas
+    if(r.es&&window.Tarjetas&&Tarjetas.add){
+      const word=r.phrase.split(" = ")[0].toLowerCase();
+      const st=Tarjetas.tiene(word);
+      const ad=document.createElement("button"); ad.type="button"; ad.className="sr-add"+(st?" ok":"");
+      ad.textContent=st==="mia"?"✓ En tus tarjetas":st==="vista"?"✓ Ya la tienes":"+ Añadir a mis tarjetas";
+      if(!st) ad.onclick=()=>{Tarjetas.add({en:word,es:r.es.replace(/\s*\(.*?\)\s*/g," ").trim()||r.es,ej:en,ejEs:es||""});
+        ad.textContent="✓ En tus tarjetas"; ad.classList.add("ok"); ad.onclick=null; ev("reto/palabra-guardada","Palabra guardada")};
+      pw.appendChild(ad);
+    }
     speak(r.phrase);
   });
   b.querySelector(".sr-say").onclick=()=>speak(en);
