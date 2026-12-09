@@ -77,7 +77,7 @@ window.RETO = {
   // TARJETAS: minutos al día. Cada tramo empieza en el día "desde".
   // "nota" sale ese primer día del tramo, debajo de las tareas.
   anki: [
-    { desde: 1,  minutos: 5 },
+    { desde: 1,  minutos: 8 },
     { desde: 6,  minutos: 10 },
     { desde: 16, minutos: 15 },
     // Si el reto se alarga, por ejemplo:
