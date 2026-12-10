@@ -15,9 +15,11 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.wrap{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,64px) 20px 96px}
+.wrap{padding:clamp(28px,4vw,64px) clamp(16px,4vw,72px) 96px}
+#setup{max-width:760px}
+#editor{max-width:max(760px,60vw);margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:clamp(32px,5vw,56px)}
-h1{font-weight:500;font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;margin:0}
+h1{font-weight:500;font-size:clamp(28px,2.6vw,44px);letter-spacing:-.02em;margin:0}
 h2{font-weight:500;font-size:20px;letter-spacing:-.01em;margin:0 0 20px}
 .links{display:flex;gap:20px;font-size:13px;font-weight:300;letter-spacing:.03em}
 .links a,.links button{color:var(--mute);text-decoration:none;background:none;border:0;font:inherit;padding:10px 0;cursor:pointer;transition:color .3s}
@@ -27,7 +29,6 @@ label{display:block;font-size:13px;font-weight:300;letter-spacing:.03em;color:va
 input,textarea{width:100%;font:16px/1.6 Inter,sans-serif;color:var(--ink);background:none;border:1px solid var(--rule);border-radius:0;padding:12px 14px;outline:none;transition:border-color .3s}
 input:focus,textarea:focus{border-color:var(--mute)}
 textarea{min-height:max(420px,55vh);resize:vertical;font-size:18px;line-height:1.75}
-.wrap.wide{max-width:max(760px,60vw)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:16px}
 .code{width:130px;text-align:center;letter-spacing:.35em;text-transform:uppercase;font-size:20px}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
@@ -39,12 +40,19 @@ textarea{min-height:max(420px,55vh);resize:vertical;font-size:18px;line-height:1
 .btn.ghost:hover{border-color:var(--mute);opacity:1}
 .msg{font-size:14px;color:var(--mute);min-height:1.4em;margin:14px 0 0}
 .msg.err{color:#b3261e}
-.list{border-top:1px solid var(--rule);margin-bottom:56px}
-.item{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule)}
-.item time{color:var(--mute);font-size:14px;white-space:nowrap}
-.item .t{font-weight:500}
-.item .lk{color:var(--mute);font-weight:300;font-size:13px;margin-left:8px}
-.acts{display:flex;gap:14px;font-size:13px}
+.list{margin-bottom:56px}
+.item{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr) minmax(0,4fr) auto;gap:24px;padding:22px 0;border-top:1px solid var(--rule);align-items:baseline;transition:opacity .35s}
+.item:last-child{border-bottom:1px solid var(--rule)}
+.item time{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item .t{margin:0;font-weight:500;font-size:clamp(19px,1.5vw,24px);letter-spacing:-.01em;transition:transform .35s}
+.item .x{margin:0;color:var(--mute);font-size:16px}
+.lk{width:1em;height:1em;margin-left:.5em;vertical-align:-.12em;fill:none;stroke:var(--ink);stroke-width:1.8}
+#list:hover .item{opacity:.32}
+#list .item:hover,#list .item:focus-within{opacity:1}
+.item:hover .t{transform:translateX(10px)}
+.acts{display:flex;gap:14px;font-size:13px;opacity:0;transition:opacity .3s}
+.item:hover .acts,.item:focus-within .acts{opacity:1}
+@media(hover:none){.acts{opacity:1}}
 .acts button{background:none;border:0;font:inherit;color:var(--mute);cursor:pointer;padding:10px 0;transition:color .3s}
 .acts button:hover{color:var(--ink)}
 .acts .danger{color:#b3261e}
@@ -55,7 +63,7 @@ code.k{font-size:14px;background:#f4f4f4;padding:1px 6px}
 .locked{border:1px dashed var(--rule);padding:16px;color:var(--mute);font-size:15px}
 .locked .unl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 [hidden]{display:none!important}
-@media(max-width:600px){.row2{grid-template-columns:1fr}.item{grid-template-columns:1fr auto}.item time{grid-column:1/-1}}
+@media(max-width:700px){.row2{grid-template-columns:1fr}.item{grid-template-columns:1fr auto;gap:4px 16px}.item time,.item .x{grid-column:1/-1}.acts{opacity:1}}
 </style>
 </head>
 <body>
@@ -191,8 +199,9 @@ async function commit(message){
 }
 
 function show(which){["setup","panel","editor"].forEach(s=>$(s).hidden=s!==which);$("logout").hidden=which==="setup";document.querySelector(".wrap").classList.toggle("wide",which==="editor");scrollTo(0,0)}
+const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-label="Con código"><rect x="5.5" y="10.5" width="13" height="9" rx="1.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
 function renderList(){
-  $("list").innerHTML=posts.length?posts.map(p=>`<div class="item" data-id="${esc(p.id)}"><time>${esc(fmt(p.d))}</time><div><span class="t">${esc(p.t)}</span>${p.lock?'<span class="lk">con código</span>':""}</div><div class="acts"><button type="button" data-a="edit">Editar</button><button type="button" data-a="del">Borrar</button></div></div>`).join(""):'<p class="empty">Todavía no hay entradas.</p>';
+  $("list").innerHTML=posts.length?posts.map(p=>`<div class="item" data-id="${esc(p.id)}"><time>${esc(fmt(p.d))}</time><h3 class="t">${esc(p.t)}${p.lock?LOCK:""}</h3><p class="x">${esc(p.x||"")}</p><div class="acts"><button type="button" data-a="edit">Editar</button><button type="button" data-a="del">Borrar</button></div></div>`).join(""):'<p class="empty">Todavía no hay entradas.</p>';
 }
 $("list").addEventListener("click",async e=>{
   const b=e.target.closest("button[data-a]");if(!b)return;
