@@ -10,7 +10,7 @@ window.ENTRADAS = [
     "id": "impotencia",
     "d": "2026-12-10",
     "t": "Impotencia",
-    "x": "No recuerdo mucho; se me vienen varias imágenes a mi mente",
+    "x": "Una escoba muy pesada",
     "tags": {
       "familia": 2,
       "infancia": 2
