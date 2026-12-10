@@ -26,7 +26,8 @@ h2{font-weight:500;font-size:20px;letter-spacing:-.01em;margin:0 0 20px}
 label{display:block;font-size:13px;font-weight:300;letter-spacing:.03em;color:var(--mute);margin:22px 0 8px}
 input,textarea{width:100%;font:16px/1.6 Inter,sans-serif;color:var(--ink);background:none;border:1px solid var(--rule);border-radius:0;padding:12px 14px;outline:none;transition:border-color .3s}
 input:focus,textarea:focus{border-color:var(--mute)}
-textarea{min-height:320px;resize:vertical;font-size:17px;line-height:1.7}
+textarea{min-height:max(420px,55vh);resize:vertical;font-size:18px;line-height:1.75}
+.wrap.wide{max-width:max(760px,60vw)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:16px}
 .code{width:130px;text-align:center;letter-spacing:.35em;text-transform:uppercase;font-size:20px}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
@@ -189,7 +190,7 @@ async function commit(message){
   sha=j.content.sha;
 }
 
-function show(which){["setup","panel","editor"].forEach(s=>$(s).hidden=s!==which);$("logout").hidden=which==="setup";scrollTo(0,0)}
+function show(which){["setup","panel","editor"].forEach(s=>$(s).hidden=s!==which);$("logout").hidden=which==="setup";document.querySelector(".wrap").classList.toggle("wide",which==="editor");scrollTo(0,0)}
 function renderList(){
   $("list").innerHTML=posts.length?posts.map(p=>`<div class="item" data-id="${esc(p.id)}"><time>${esc(fmt(p.d))}</time><div><span class="t">${esc(p.t)}</span>${p.lock?'<span class="lk">con código</span>':""}</div><div class="acts"><button type="button" data-a="edit">Editar</button><button type="button" data-a="del">Borrar</button></div></div>`).join(""):'<p class="empty">Todavía no hay entradas.</p>';
 }
