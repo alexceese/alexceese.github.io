@@ -47,8 +47,8 @@ textarea{min-height:max(420px,55vh);resize:vertical;font-size:18px;line-height:1
 .item .t{margin:0;font-weight:500;font-size:clamp(19px,1.5vw,24px);letter-spacing:-.01em;transition:transform .35s}
 .item .x{margin:0;color:var(--mute);font-size:16px}
 .lk{width:1em;height:1em;margin-left:.5em;vertical-align:-.12em;fill:none;stroke:var(--ink);stroke-width:1.8}
-#list:hover .item{opacity:.32}
-#list .item:hover,#list .item:focus-within{opacity:1}
+.list:hover .item{opacity:.32}
+.list .item:hover,.list .item:focus-within{opacity:1}
 .item:hover .t{transform:translateX(10px)}
 .acts{display:flex;gap:14px;font-size:13px;opacity:0;transition:opacity .3s}
 .item:hover .acts,.item:focus-within .acts{opacity:1}
@@ -96,6 +96,11 @@ code.k{font-size:14px;background:#f4f4f4;padding:1px 6px}
   <!-- 2. Panel -->
   <section id="panel" hidden>
     <div class="btns" style="margin:0 0 28px"><button class="btn" id="new" type="button">Nueva entrada</button></div>
+    <div id="draftsBox" hidden>
+      <h2>Borradores</h2>
+      <p class="note">Se guardan solos mientras escribes, solo en este navegador.</p>
+      <div class="list" id="drafts"></div>
+    </div>
     <h2>Tus entradas</h2>
     <div class="list" id="list"><p class="empty">Cargando…</p></div>
   </section>
@@ -127,6 +132,7 @@ code.k{font-size:14px;background:#f4f4f4;padding:1px 6px}
 
     <div class="btns">
       <button class="btn" id="save" type="button">Publicar</button>
+      <button class="btn ghost" id="draftBtn" type="button">Guardar borrador</button>
       <button class="btn ghost" id="cancel" type="button">Cancelar</button>
     </div>
     <p class="msg" id="edMsg"></p>
@@ -219,6 +225,38 @@ $("list").addEventListener("click",async e=>{
   }
 });
 
+/* ---------- borradores (en este navegador) ---------- */
+const DKEY="dilo-borradores";
+let draftId=null,dTimer=null;
+const getDrafts=()=>{try{return JSON.parse(localStorage.getItem(DKEY)||"[]")}catch(e){return[]}};
+const setDrafts=a=>{try{localStorage.setItem(DKEY,JSON.stringify(a))}catch(e){}};
+function saveDraft(){
+  if(editing)return false;
+  const d={id:draftId||("d"+Date.now()),t:$("fT").value,d:$("fD").value,x:$("fX").value,w:$("fW").value,b:$("fB").value,u:Date.now()};
+  if(!d.t.trim()&&!d.x.trim()&&!d.b.trim())return false;
+  draftId=d.id;setDrafts([d].concat(getDrafts().filter(x=>x.id!==d.id)));return true;
+}
+function dropDraft(id){setDrafts(getDrafts().filter(x=>x.id!==id))}
+["fT","fD","fX","fW","fB"].forEach(id=>$(id).addEventListener("input",()=>{clearTimeout(dTimer);dTimer=setTimeout(saveDraft,700)}));
+const fmtU=u=>new Date(u).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+function renderDrafts(){
+  const a=getDrafts();$("draftsBox").hidden=!a.length;
+  $("drafts").innerHTML=a.map(d=>`<div class="item" data-id="${esc(d.id)}"><time>${esc(fmtU(d.u))}</time><h3 class="t">${esc(d.t.trim()||"Sin título")}</h3><p class="x">${esc((d.b||"").trim().slice(0,90))}${(d.b||"").trim().length>90?"…":""}</p><div class="acts"><button type="button" data-a="cont">Continuar</button><button type="button" data-a="ddel">Borrar</button></div></div>`).join("");
+}
+$("drafts").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const id=b.closest(".item").dataset.id,d=getDrafts().find(x=>x.id===id);
+  if(b.dataset.a==="cont"&&d){openEditor(null);draftId=d.id;$("fT").value=d.t;$("fD").value=d.d||today();$("fX").value=d.x;$("fW").value=d.w;$("fB").value=d.b;$("edTitle").textContent="Borrador"}
+  if(b.dataset.a==="ddel")b.parentElement.innerHTML=`<span style="color:var(--mute)">¿Borrar?</span><button type="button" data-a="dyes" class="danger">Sí</button><button type="button" data-a="dno">No</button>`;
+  if(b.dataset.a==="dno")renderDrafts();
+  if(b.dataset.a==="dyes"){dropDraft(id);renderDrafts()}
+});
+$("draftBtn").addEventListener("click",()=>{
+  if(editing){$("edMsg").className="msg";$("edMsg").textContent="Los borradores son para entradas nuevas. Para guardar cambios en esta, usa «Guardar cambios».";return}
+  const ok=saveDraft();renderDrafts();show("panel");
+  if(ok){$("draftsBox").insertAdjacentHTML("afterbegin",`<p class="msg" id="okDraft">Borrador guardado.</p>`);setTimeout(()=>{const o=$("okDraft");if(o)o.remove()},6000)}
+});
+
 function wordsToText(tags){return Object.entries(tags||{}).map(([k,v])=>v===2?k:`${k} ${v}`).join(", ")}
 function textToWords(s){
   const o={};s.split(",").map(x=>x.trim()).filter(Boolean).forEach(x=>{
@@ -226,7 +264,7 @@ function textToWords(s){
   });return o;
 }
 function openEditor(p){
-  editing=p||null;plain=null;
+  editing=p||null;plain=null;draftId=null;
   $("edTitle").textContent=p?"Editar entrada":"Nueva entrada";
   $("fT").value=p?p.t:"";$("fD").value=p?p.d:today();$("fX").value=p?p.x||"":"";$("fW").value=p?wordsToText(p.tags):"";
   $("fC").value="";$("fOld").value="";$("edMsg").textContent="";$("edMsg").className="msg";
@@ -243,7 +281,7 @@ $("unlock").addEventListener("click",async()=>{
   catch(e){m.className="msg err";m.textContent="Código incorrecto."}
 });
 $("new").addEventListener("click",()=>openEditor(null));
-$("cancel").addEventListener("click",()=>{show("panel")});
+$("cancel").addEventListener("click",()=>{saveDraft();renderDrafts();show("panel")});
 
 $("save").addEventListener("click",async()=>{
   const m=$("edMsg");m.className="msg";
@@ -268,6 +306,7 @@ $("save").addEventListener("click",async()=>{
     else entry.b=paras;
     posts=posts.filter(p=>p.id!==entry.id).concat(entry);
     await commit(`${editing?"Editar":"Publicar"}: ${t}`);
+    if(!editing&&draftId){dropDraft(draftId);draftId=null}renderDrafts();
     renderList();show("panel");
     $("list").insertAdjacentHTML("beforebegin",`<p class="msg" id="okMsg">${editing?"Cambios guardados":"Publicada"}. En un minuto se verá en la web${code?` (código: ${esc(code)})`:""}.</p>`);
     setTimeout(()=>{const o=$("okMsg");if(o)o.remove()},12000);
@@ -286,7 +325,7 @@ $("connect").addEventListener("click",async()=>{
   const v=$("tok").value.trim(),m=$("setupMsg");m.className="msg";
   if(!v){m.className="msg err";m.textContent="Pega la llave primero.";return}
   token=v;m.textContent="Comprobando…";
-  try{await load();store.set(v);$("tok").value="";renderList();show("panel")}
+  try{await load();store.set(v);$("tok").value="";renderList();renderDrafts();show("panel")}
   catch(e){token=null;m.className="msg err";m.textContent=e.message==="llave"?"La llave no tiene acceso. Revisa que hayas marcado el repositorio y el permiso Contents en Read and write.":"No se ha podido conectar ("+e.message+")."}
 });
 $("logout").addEventListener("click",()=>{store.del();token=null;posts=[];show("setup")});
@@ -294,6 +333,7 @@ $("logout").addEventListener("click",()=>{store.del();token=null;posts=[];show("
 (async()=>{
   if(!token){show("setup");return}
   show("panel");
+  renderDrafts();
   try{await load();renderList()}catch(e){if(e.message==="llave"){store.del();token=null;show("setup")}else{$("list").innerHTML=`<p class="empty">No se han podido cargar las entradas (${esc(e.message)}).</p>`}}
 })();
 }
