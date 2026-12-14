@@ -42,13 +42,13 @@ a{color:inherit}
 .top{display:flex;justify-content:space-between;align-items:center;padding:clamp(20px,3vw,40px) clamp(16px,4vw,72px) 0}
 .back{font-size:15px;color:var(--mute);text-decoration:none;padding:10px 0;transition:color .3s}
 .back:hover{color:var(--ink)}
-article{position:relative;max-width:680px;margin:clamp(48px,12vh,140px) auto 96px;padding:0 20px;--ps:clamp(77px,8vw,106px)}
-.head{display:flex;align-items:center;gap:22px;margin:0 0 36px}
-.head h1{margin:0}
+article{max-width:680px;margin:clamp(48px,12vh,140px) auto 96px;padding:0 20px}
+.head{display:flex;align-items:center;gap:clamp(18px,2vw,26px);margin:0 0 48px}
+.head h1{margin:0;font-size:clamp(24px,2.3vw,32px)}
+.head small{display:block;font-size:16px;color:var(--mute);font-style:italic;margin-top:6px}
 h1{font-weight:500;font-size:clamp(26px,2.9vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 36px}
 p{margin:0 0 1.2em;font-size:18px;line-height:1.7}
-.pic{width:var(--ps);flex:none;aspect-ratio:1;border-radius:50%;border:1px solid var(--rule);background:#f5f5f5;overflow:hidden}
-@media(min-width:960px){.head{display:block}.pic{position:absolute;top:calc(clamp(26px,2.9vw,42px)*.54 - var(--ps)/2);left:calc(20px - var(--ps) - 56px)}}
+.pic{width:clamp(68px,6vw,84px);flex:none;aspect-ratio:1;border-radius:50%;border:1px solid var(--rule);background:#f5f5f5;overflow:hidden}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
@@ -57,9 +57,9 @@ p{margin:0 0 1.2em;font-size:18px;line-height:1.7}
 <article>
   <div class="head">
     <div class="pic"><img src="foto.jpg" alt="Alex Calcinas Salazar" width="400" height="400"></div>
-    <h1>Sobre mí</h1>
+    <div><h1>Alex Calcinas Salazar</h1><small>o también Alex Ceese</small></div>
   </div>
-  <p>Me llamo Alex Calcinas Salazar, pero me puedes encontrar como Alex Ceese. Nací en una villa de Buenos Aires, Argentina. A los 19 años viajé a España a construir un futuro como arquitecto. En ese camino descubrí más de lo que pude haber imaginado.</p>
+  <p>Me llamo Alex Calcinas Salazar. Nací en una villa de Buenos Aires, Argentina. A los 19 años viajé a España a construir un futuro como arquitecto. Fue en ese camino donde descubrí más de lo que alguna vez hasta ese entonces pude haber imaginado.</p>
   <p>El blog no es más que un lugar en donde quedan guardados mis pensamientos, recuerdos, enseñanzas, reflexiones… para poder algún día volver atrás y recordar lo que alguna vez pasó por mi cabeza.</p>
 </article>
 </body>
