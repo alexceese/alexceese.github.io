@@ -12,6 +12,7 @@
 <meta property="og:description" content="Pensamientos de Alex, escritos un día cualquiera y guardados para después.">
 <meta property="og:url" content="https://alexceese.github.io/">
 <meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Dilo, Alex.","url":"https://alexceese.github.io/","inLanguage":"es","author":{"@type":"Person","@id":"https://alexceese.github.io/#alex","name":"Alex Calcinas Salazar","alternateName":["Ceese","Alex Ceese","Alex Salazar"],"url":"https://alexceese.github.io/sobre-mi/","sameAs":["https://www.instagram.com/alexceese/"]}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,200;0,300;0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet">
@@ -36,7 +37,8 @@ nav{position:absolute;top:0;right:0;display:flex;align-items:center;gap:clamp(16
 nav a{text-decoration:none;font-size:13px;font-weight:300;letter-spacing:.03em;color:var(--mute);padding:12px 0;transition:color .4s}
 nav a:hover,nav a:focus-visible{color:var(--ink);outline:none}
 .soc{display:flex;gap:4px;margin-left:clamp(0px,.6vw,10px)}
-.soc a{display:grid;place-items:center;width:34px;height:44px;padding:0}
+.soc a{display:grid;place-items:center;width:38px;height:44px;padding:0}
+.soc svg{width:19px!important;height:19px!important}
 .soc svg,.snd svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.2}
 .stage{display:flex;flex-direction:column;align-items:center;padding:0 16px;margin-top:-13vh}
 .ty{display:inline-grid}
@@ -62,6 +64,7 @@ h1.title{margin:0;font-weight:500;font-size:clamp(39px,5vw,130px);line-height:1.
 <header class="hero">
   <nav aria-label="Principal">
     <span class="soc">
+      <a href="/sobre-mi/" id="me" aria-label="Sobre mí" title="Sobre mí"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c.6-3.9 3.6-6.3 7.2-6.3s6.6 2.4 7.2 6.3"/></svg></a>
       <a href="https://www.instagram.com/alexceese/" target="_blank" rel="noopener" id="ig" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" stroke="none"/></svg></a>
       <a href="#" target="_blank" rel="noopener" id="yt" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.2 9.3v5.4l4.6-2.7z" fill="currentColor" stroke="none"/></svg></a>
     </span>
