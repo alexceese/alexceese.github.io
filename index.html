@@ -113,6 +113,15 @@ h1.title{margin:0;font-weight:500;font-size:clamp(39px,5vw,130px);line-height:1.
 .tags button:hover,.tags button:focus-visible{outline:none;color:var(--ink)}
 .entry .body p{margin:0 0 1.2em;font-size:18px;line-height:1.7}
 .lk{width:1em;height:1em;margin-left:.5em;vertical-align:-.12em;fill:none;stroke:var(--ink);stroke-width:1.8}
+.acts{display:flex;align-items:center;gap:22px;margin:56px 0 0;padding-top:22px;border-top:1px solid var(--rule)}
+.acts button{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:10px 0;font:300 14px Inter,sans-serif;color:var(--mute);cursor:pointer;transition:color .3s;-webkit-tap-highlight-color:transparent}
+.acts button:hover,.acts button:focus-visible{color:var(--ink);outline:none}
+.acts svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;transition:fill .3s,stroke .3s}
+.acts .heart.on{color:var(--ink)}
+.acts .heart.on svg{fill:var(--ink);stroke:var(--ink)}
+.acts .heart.pop svg{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.28)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.acts .heart.pop svg{animation:none}}
 .entry.is-gate{overflow:hidden}
 .entry .back{position:relative;z-index:2}
 .entry article.gate{position:fixed;inset:0;margin:0;max-width:none;padding:0 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -217,12 +226,33 @@ async function decrypt(L,code){
 
 /* ---------- vista de entrada ---------- */
 const entry=document.getElementById("entry"),art=document.getElementById("art");
+/* ---------- me gusta + compartir ---------- */
+let likes=[];try{likes=JSON.parse(localStorage.getItem("dilo-gustos")||"[]")}catch(e){}
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.3C1.5 7.6 3.7 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.3 0 5.5 3.1 4.3 6.5-1.7 4.7-9.3 9.3-9.3 9.3z"/></svg>';
+const SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V20h14v-7.5"/></svg>';
+const acts=p=>{const on=likes.includes(p.id);return `<div class="acts"><button type="button" class="heart${on?" on":""}" data-like="${esc(p.id)}" aria-pressed="${on}" aria-label="Me gusta">${HEART}<span>${on?"Te gusta":"Me gusta"}</span></button><button type="button" class="share" data-share="${esc(p.id)}" aria-label="Compartir">${SHARE}<span>Compartir</span></button></div>`};
+art.addEventListener("click",async e=>{
+  const h=e.target.closest("[data-like]"),sh=e.target.closest("[data-share]");
+  if(h){
+    const id=h.dataset.like,on=!likes.includes(id);
+    likes=on?likes.concat(id):likes.filter(x=>x!==id);
+    try{localStorage.setItem("dilo-gustos",JSON.stringify(likes))}catch(err){}
+    h.classList.toggle("on",on);h.setAttribute("aria-pressed",on);h.querySelector("span").textContent=on?"Te gusta":"Me gusta";
+    h.classList.remove("pop");if(on){void h.offsetWidth;h.classList.add("pop")}
+  }
+  if(sh){
+    const p=byId[sh.dataset.share],url=location.origin+location.pathname+"#e-"+p.id,lab=sh.querySelector("span");
+    if(navigator.share){try{await navigator.share({title:p.t+" · Dilo, Alex.",url})}catch(err){}return}
+    try{await navigator.clipboard.writeText(url);lab.textContent="Enlace copiado"}catch(err){lab.textContent=url}
+    clearTimeout(sh._t);sh._t=setTimeout(()=>lab.textContent="Compartir",2200);
+  }
+});
 function route(){
   const h=location.hash.slice(1);
   if(h.startsWith("e-")&&byId[h.slice(2)]){
     const p=byId[h.slice(2)];
     markSeen(p.id);
-    const full=b=>{art.className="";entry.classList.remove("is-gate");art.innerHTML=`<h1>${esc(p.t)}</h1><ul class="tags">${Object.keys(p.tags).map(k=>`<li><button type="button" data-w="${esc(k)}">${esc(k)}</button></li>`).join("")}</ul><div class="body">${b.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`};
+    const full=b=>{art.className="";entry.classList.remove("is-gate");art.innerHTML=`<h1>${esc(p.t)}</h1><ul class="tags">${Object.keys(p.tags).map(k=>`<li><button type="button" data-w="${esc(k)}">${esc(k)}</button></li>`).join("")}</ul><div class="body">${b.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${acts(p)}`};
     if(!p.lock)full(p.b);
     else if(opened[p.id])full(opened[p.id]);
     else{
