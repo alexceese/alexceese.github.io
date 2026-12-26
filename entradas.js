@@ -17,9 +17,9 @@ window.ENTRADAS = [
     },
     "u": "/proyectar/",
     "lock": {
-      "s": "ZSo1Szhp8tPtTssAJ2QRiQ==",
-      "i": "e/hstNVUeock3PQu",
-      "d": "9W14ByTKV2gXLX3Q4yWBt7t50XUdIVUPur/u0s/0itj2PYtIxcyZo8qkhMP8JneeruRitIci85hQwtw11xMFWKC/SdqMX/gGx1AF+9GqKch+BWwrN25G",
+      "s": "lulwyZ4ztUJe+oFsP80ioQ==",
+      "i": "KPzqDbuY58foqIsV",
+      "d": "seQYBLIA5ilN1kb99vrtdErBNkXiEsN5feJ8efg7zlemdfug92Yb8RjJcZEjhcy+2hw9dFa739rltEZlvGr52Jn98SOkxrsWCGDwuI6KtfjTBjsUYT5+",
       "n": 600000
     }
   },
