@@ -7,6 +7,24 @@
 window.ENTRADAS = [
 
   {
+    "id": "proyectar",
+    "d": "2026-12-26",
+    "t": "El Método Proyectos",
+    "x": "Un método de arquitectura, paso a paso.",
+    "tags": {
+      "arquitectura": 3,
+      "proyectar": 2
+    },
+    "u": "/proyectar/",
+    "lock": {
+      "s": "ZSo1Szhp8tPtTssAJ2QRiQ==",
+      "i": "e/hstNVUeock3PQu",
+      "d": "9W14ByTKV2gXLX3Q4yWBt7t50XUdIVUPur/u0s/0itj2PYtIxcyZo8qkhMP8JneeruRitIci85hQwtw11xMFWKC/SdqMX/gGx1AF+9GqKch+BWwrN25G",
+      "n": 600000
+    }
+  },
+
+  {
     "id": "impotencia",
     "d": "2026-12-10",
     "t": "Impotencia",

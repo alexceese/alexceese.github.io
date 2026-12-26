@@ -158,14 +158,17 @@ const fmt=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).t
 const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-label="Bloqueada"><rect x="5.5" y="10.5" width="13" height="9" rx="1.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
 let seen=[];try{seen=JSON.parse(localStorage.getItem("dilo-vistos")||"[]")}catch(e){}
 const markSeen=id=>{if(!seen.includes(id)){seen.push(id);try{localStorage.setItem("dilo-vistos",JSON.stringify(seen))}catch(e){}}};
-const renderRows=()=>document.getElementById("rows").innerHTML=posts.map(p=>`<a class="row${seen.includes(p.id)?" seen":""}" href="#e-${esc(p.id)}"><time datetime="${esc(p.d)}">${esc(fmt(p.d))}</time><h3>${esc(p.t)}${p.lock?LOCK:""}</h3><p>${esc(p.x)}</p></a>`).join("");
+const renderRows=()=>document.getElementById("rows").innerHTML=posts.map(p=>`<a class="row${seen.includes(p.id)?" seen":""}" href="${p.u?esc(p.u):"#e-"+esc(p.id)}"${p.u?` data-u="${esc(p.id)}"`:""}><time datetime="${esc(p.d)}">${esc(fmt(p.d))}</time><h3>${esc(p.t)}${p.lock?LOCK:""}</h3><p>${esc(p.x)}</p></a>`).join("");
 renderRows();
+/* entradas con página propia (campo "u"): se abren en su dirección */
+document.getElementById("rows").addEventListener("click",e=>{const r=e.target.closest("[data-u]");if(r)markSeen(r.dataset.u)});
 
 /* ---------- palabras: entrada aleatoria donde la palabra pesa mucho ---------- */
 function goWord(w){
   const c=posts.filter(p=>p.tags[w]);
   let r=Math.random()*c.reduce((s,p)=>s+p.tags[w]**2,0);
   const pick=c.find(p=>(r-=p.tags[w]**2)<0)||c[0];
+  if(pick.u){markSeen(pick.id);location.href=pick.u;return}
   location.hash="e-"+pick.id;
 }
 /* ---------- palabras efímeras en la portada ---------- */
@@ -252,6 +255,7 @@ function route(){
   if(h.startsWith("e-")&&byId[h.slice(2)]){
     const p=byId[h.slice(2)];
     markSeen(p.id);
+    if(p.u){location.replace(p.u);return}
     const full=b=>{art.className="";entry.classList.remove("is-gate");art.innerHTML=`<h1>${esc(p.t)}</h1><ul class="tags">${Object.keys(p.tags).map(k=>`<li><button type="button" data-w="${esc(k)}">${esc(k)}</button></li>`).join("")}</ul><div class="body">${b.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${acts(p)}`};
     if(!p.lock)full(p.b);
     else if(opened[p.id])full(opened[p.id]);

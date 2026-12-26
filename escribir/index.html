@@ -192,7 +192,7 @@ function serialize(){
 
 window.ENTRADAS = [
 `;
-  const order=["id","d","t","x","tags","b","lock"];
+  const order=["id","d","t","x","tags","u","b","lock"];
   const body=posts.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(p=>{
     const o={};order.forEach(k=>{if(p[k]!==undefined)o[k]=p[k]});
     return "  "+JSON.stringify(o,null,2).replace(/\n/g,"\n  ");
@@ -299,6 +299,7 @@ $("save").addEventListener("click",async()=>{
     await load();
     const entry={id:editing?editing.id:"",d,t,x,tags};
     if(!editing){let base=slug(t),id=base,i=2;while(posts.some(p=>p.id===id))id=`${base}-${i++}`;entry.id=id}
+    if(editing&&editing.u)entry.u=editing.u; /* conserva el enlace de las entradas con página propia */
     const wasLocked=!!(editing&&editing.lock);
     if(code)entry.lock=await encrypt(paras,code);
     else if(wasLocked&&!textOpen)entry.lock=editing.lock;
